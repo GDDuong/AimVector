@@ -1,12 +1,29 @@
-# AimVector v0.1-BETA — Linux and Windows x64
+# AimVector
+
+**Which mouse sensitivity actually works for you?** Try three settings without seeing the numbers, then compare your accuracy, speed and control. AimVector runs offline on Windows and Linux using Rust and Tauri.
+
+[Download for Windows x64](https://github.com/GDDuong/AimVector/releases/download/v0.2-BETA/AimVector-v0.2-BETA-Windows-x64.zip) · [Download for Linux x64](https://github.com/GDDuong/AimVector/releases/download/v0.2-BETA/AimVector-v0.2-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
+
+## First run
+
+1. Open **Home → Mouse Input Test**. Move the dot, hold left click and release it. Press Esc to return.
+2. Choose Roblox RIVALS, Valorant, CS2, Universal FPS, General Desktop or Custom. Enter your current settings in **Sensitivity Finder**.
+3. Allow about five minutes for movement analysis, six blind rounds and verification. Try to be both fast and accurate. The test includes tracking, so remember to hold left click.
+4. Read the report before changing anything. If the scores are close, keeping your current sensitivity is a perfectly good result. Your mouse is allowed to win the argument.
+
+Use **Training** for a single drill or **History** to compare earlier sessions. AimVector never edits your game files.
+
+## Sound and motion
+
+Open Settings to adjust the sound effects volume, preview a hit or disable animations. Zero volume mutes effects. Animations initially follow the system reduced-motion preference. Feedback uses local Web Audio synthesis and has no effect on scoring.
 
 ## Linux x64
 
-Extract the tar.gz and run ./AimVector-v0.1-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
+Extract the tar.gz and run ./AimVector-v0.2-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
 
 ## Windows x64
 
-Extract the ZIP and launch AimVector-v0.1-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
+Extract the ZIP and launch AimVector-v0.2-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
 
 ### Mouse input check
 
@@ -33,10 +50,6 @@ The default RIVALS values are examples. The converter assumes constant yaw per s
 
 Scores are relative to a session. Confidence is a heuristic based on repeatability, margin and verification. A close or conflicting result keeps the baseline. Movement bias is measured at the midpoint of traces and cannot identify grip angle. Mouse input is collected during drills only. Local WebView storage keeps profiles and the latest 50 assessments with reduced paths and heatmaps. No settings are changed outside AimVector.
 
-## Development
+## Development and license
 
-On Linux install libwebkit2gtk-4.1-dev, libgtk-3-dev, build-essential and pkg-config, then run cargo build --locked --release. On Windows use stable Rust with the Windows MSVC toolchain, Visual Studio C++ Build Tools and WebView2. Run cargo build --locked --release from this directory. The frontend is embedded at build time. With a GNU cross build, include the matching WebView2Loader.dll beside the executable.
-
-Run Rust tests with rustc --test src/score.rs -o score-tests and run the resulting test executable. The frontend test uses Node and Playwright with CHROME set to the installed Chromium executable path. Run node tests/ui.cjs. This test mocks Tauri IPC and simulates a tied assessment. It does not validate native input.
-
-Before relying on results, test actual Windows focus loss, cursor release, input at 125–8000 Hz, physical turn distance at 60/144/240 Hz, and repeatability across sessions. These hardware checks remain outstanding.
+See [Contributing](CONTRIBUTING.md) for build instructions, tests and bug reports. AimVector is released under the [MIT License](LICENSE).
