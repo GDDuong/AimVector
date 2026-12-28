@@ -1,8 +1,8 @@
-# AimVector v0.2-BETA
+# AimVector v0.3-BETA
 
 **Which mouse sensitivity actually works for you?** Try three settings without seeing the numbers, then compare your accuracy, speed and control. AimVector runs offline on Windows and Linux using Rust and Tauri.
 
-[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/97ae976253e50d1346a068521307387807b6bd3e/v0.2-BETA/AimVector-v0.2-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/97ae976253e50d1346a068521307387807b6bd3e/v0.2-BETA/AimVector-v0.2-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
+[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/53819fb1ee6940250ee4ed72692e1070cf5773ed/v0.3-BETA/AimVector-v0.3-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/53819fb1ee6940250ee4ed72692e1070cf5773ed/v0.3-BETA/AimVector-v0.3-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
 
 ![AimVector home with General FPS selected](docs/media/home.png)
 
@@ -47,11 +47,11 @@ Open Settings to adjust the sound effects volume, preview a hit or disable anima
 
 ## Linux x64
 
-Extract the tar.gz and run ./AimVector-v0.2-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
+Extract the tar.gz and run ./AimVector-v0.3-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
 
 ## Windows x64
 
-Extract the ZIP and launch AimVector-v0.2-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
+Extract the ZIP and launch AimVector-v0.3-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
 
 ### Mouse input check
 

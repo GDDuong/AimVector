@@ -1,6 +1,6 @@
 # Does the recommendation help in a game?
 
-**Evidence status for v0.2-BETA** — Automated checks exercise scoring, UI and simulated mouse input. No physical polling-rate matrix, in-game conversion dataset or controlled transfer study has been published. The following is a proposed protocol. A green test suite cannot tell you who wins a duel.
+**Evidence status for v0.3-BETA** — Automated checks exercise scoring, UI and simulated mouse input. No physical polling-rate matrix, in-game conversion dataset or controlled transfer study has been published. The following is a proposed protocol. A green test suite cannot tell you who wins a duel.
 
 ## 1. Verify the input path
 

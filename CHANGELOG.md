@@ -1,8 +1,8 @@
 # Changelog
 
-## v0.2-BETA — Now you can hear the miss
+## v0.3-BETA — Two sliders walk into a Roblox game
 
-Your aim has a sound department. It also has a mute button.
+This release gives the polling and calibration changes from the final v0.2 refresh their own version. If you already installed that refresh, your settings and scores carry over.
 
 ### Mouse polling and game settings
 
@@ -10,6 +10,14 @@ Your aim has a sound department. It also has a mute button.
 - The manual value is shared across profiles. Reports record the rate and its source. Polling rate does not scale sensitivity or affect scoring.
 - RIVALS now records the Roblox client setting separately from the experience's hip-fire sensitivity. Recalibrate existing Roblox profiles before converting. Load another experience by name and select the single-slider option if it only uses the Roblox client setting.
 - Verified the standard Valorant and CS2 constants against published reference values. Physical rotation tests and hardware polling-rate validation are still pending.
+
+### Upgrading
+
+Extract the new archive into its own folder. Keep WebView2Loader.dll next to the Windows executable. Linux requires GTK 3, WebKitGTK 4.1 and X11 or XWayland. The builds are unsigned. The app keeps using the same AimVector data folder, so there is no need to move your history.
+
+## v0.2-BETA — Now you can hear the miss
+
+Your aim has a sound department. It also has a mute button.
 
 ### First assessment and saved data
 

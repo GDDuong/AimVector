@@ -1,6 +1,6 @@
 [package]
 name="aimvector"
-version="0.2.0-BETA"
+version="0.3.0-BETA"
 edition="2021"
 [build-dependencies]
 tauri-build="2"
