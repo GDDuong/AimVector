@@ -227,6 +227,7 @@ function render(n = page) {
         .join("") ||
         "<h2>No completed assessments yet</h2>" +
           primary("Get started", "page1"));
+  if(n===6)feedback.settings(main);
   if (n === 7) showReport();
   window.scrollTo(0, 0);
 }

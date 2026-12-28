@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.2-BETA — Now you can hear the miss
+
+Your aim has a sound department. It also has a mute button.
+
+### Sound effects
+
+- Hear separate cues for button taps, mouse presses, countdown ticks, the start signal, hits, misses and round completion.
+- Open **Settings → Sound & motion** to preview a hit, adjust volume or mute effects at zero. The initial setting is 35%.
+- Effects are synthesized locally with Web Audio. There are no sound packs to download or accounts to create.
+
+### Visual feedback
+
+- Follow the countdown ring and watch the input check respond to clicks. Hits and misses produce short mint and orange ripples.
+- Menus, cards and dialogs ease into view. The home graphic has a subtle breathing animation.
+- Animation defaults follow the system reduced-motion preference. Change the toggle independently of sound. Both preferences persist locally.
+
+### Upgrading from v0.1
+
+- Extract the new archive into a separate folder. Use the same OS account and keep the app data to retain profiles and history. No data migration is required.
+- The scoring model, target positions and input checks are unchanged. Regression coverage now includes audio activation, muting and saved animation preferences.
+
+### Compatibility
+
+Choose the Windows x64 ZIP for Windows 10/11 with WebView2. Keep the DLL beside the executable. The Linux x64 tarball targets Debian 13 with GTK 3, WebKitGTK 4.1 and X11 or XWayland. Both builds are unsigned. Physical audio playback, high polling rates and game-specific calibration still need hardware testing.
+
 ## v0.1-BETA — Is this thing on?
 
 The mouse gets a sound check before the player gets a score. If it fails, the clock waits.

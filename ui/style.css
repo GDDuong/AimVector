@@ -291,3 +291,70 @@ nav svg {
   border-color: #28584e;
   padding: 8px 16px;
 }
+.effects {
+  margin-bottom: 16px;
+}
+.effects label:first-child {
+  flex: 1;
+  min-width: 165px;
+}
+.effects output {
+  float: right;
+  color: var(--mint);
+}
+.effects input {
+  accent-color: var(--mint);
+  cursor: pointer;
+  padding: 0;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes focus-in {
+  from {
+    opacity: 0.3;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.68;
+    transform: scale(1.03);
+  }
+}
+.animate main > *,
+.animate .card {
+  animation: reveal 0.22s ease-out backwards;
+}
+.animate .card:nth-child(2) {
+  animation-delay: 45ms;
+}
+.animate .card:nth-child(3) {
+  animation-delay: 90ms;
+}
+.animate dialog[open] {
+  animation: focus-in 0.16s ease-out;
+}
+.animate .hero canvas {
+  animation: breathe 6s ease-in-out infinite;
+}
+.animate .card:hover {
+  transform: translateY(-3px);
+}
+html:not(.animate) button {
+  transition: none;
+}
+html:not(.animate) button:active {
+  transform: none;
+}

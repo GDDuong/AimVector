@@ -121,10 +121,14 @@ function checkMouse(check, events) {
     check.x = clamp(check.x + dx, -300, 300);
     check.y = clamp(check.y + dy, -90, 90);
     check.travel += Math.hypot(dx, dy);
-    if (flags & 1) check.down = true;
+    if (flags & 1) {
+      check.down = true;
+      feedback.play("press");
+    }
     if (flags & 2 && check.down) {
       check.down = false;
       check.clicks++;
+      feedback.mark(check, check.x, check.y);
     }
   }
   const moved = check.travel >= 8,
@@ -195,6 +199,7 @@ function checkMouse(check, events) {
     262,
     14,
   );
+  feedback.pulse(c, check.pulse);
   c.restore();
   return !standalone && ready && performance.now() - check.since >= 900;
 }
@@ -356,6 +361,11 @@ function step(t, events) {
   let r = round,
     s = session,
     dt = Math.max(0, t - Math.max(0, r.t));
+  const beat = Math.max(0, Math.ceil(-t));
+  if (beat !== r.beat) {
+    feedback.play(beat ? "tick" : "go");
+    r.beat = beat;
+  }
   r.t = t;
   if (events.some(([, dx, dy]) => dx || dy)) r.moved = true;
   for (const [, , , flags] of events) {
@@ -418,6 +428,7 @@ function step(t, events) {
     if (r.kind === "analysis") {
       if (dist(r.x - r.path.at(-1)[0], r.y - r.path.at(-1)[1]) > 2)
         r.path.push([r.x, r.y]);
+      if (flags & 1) feedback.mark(r, r.x, r.y, inside);
       if (inside && flags & 1) {
         s.paths.push({
           points: r.path.map(([x, y]) => [x / H, y / H]),
@@ -440,7 +451,9 @@ function step(t, events) {
     }
     if (flags & 1) {
       r.shots++;
-      if (inside && (r.task !== 4 || t - r.entered >= 0.08)) {
+      const landed = inside && (r.task !== 4 || t - r.entered >= 0.08);
+      feedback.mark(r, m ? 0 : r.x, m ? 0 : r.y, landed);
+      if (landed) {
         r.hit++;
         r.times.push(t - r.x0);
         r.extra += Math.min(6, r.turns);
@@ -483,8 +496,16 @@ function paint(r) {
   }
   let analysis = r.kind === "analysis",
     fps = m && !analysis;
-  if (r.t < 0) text("Ready   " + Math.ceil(-r.t), 0, 0, 36);
-  else if (r.kind === "dpi")
+  if (r.t < 0) {
+    if (feedback.motion) {
+      c.strokeStyle = "#62f6d3";
+      c.lineWidth = 4;
+      c.beginPath();
+      c.arc(0, 0, 108, -Math.PI / 2, -Math.PI / 2 + Math.PI * (2 + r.t));
+      c.stroke();
+    }
+    text("Ready   " + Math.ceil(-r.t), 0, 0, 36);
+  } else if (r.kind === "dpi")
     text("GO   •   Move 10 cm right and click", 0, 0, 28);
   else {
     let rad = Math.PI / 180;
@@ -551,6 +572,7 @@ function paint(r) {
     c.restore();
     circle(cx, cy, 3, "white", true);
     circle(cx, cy, 4, "#112330");
+    feedback.pulse(c, r.pulse);
     if (r.held) circle(cx, cy, 21, "#ffe369");
     text(
       analysis
@@ -657,6 +679,7 @@ function movement(paths) {
   };
 }
 async function finish(r) {
+  feedback.play("done");
   release();
   let s = session;
   if (r.kind === "dpi") {
