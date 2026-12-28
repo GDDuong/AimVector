@@ -82,16 +82,17 @@ The window requests unadjusted mouse deltas first, then standard pointer lock. I
 
 [Conversion math, game settings and source references](docs/conversions.md)
 
-## Starting with Roblox RIVALS
+## Starting with General FPS
 
-1. In RIVALS, aim at a landmark without zooming. Measure the horizontal mouse travel in centimeters to turn once and return to it. Repeat and average. Keep the same DPI and camera settings.
-2. Open Sensitivity Finder. Replace the example values with your DPI, Roblox client sensitivity, RIVALS hip-fire sensitivity, measured travel and horizontal field of view. If DPI is unknown, use Measure DPI with a ruler. Check the measured-turn box only after calibration.
-3. Follow the movement guides. In blind rounds click targets, hold the button while tracking, and settle on stop targets for 80 ms before firing. Esc or focus loss lets you restart a round.
-4. Compare your report to the current setting. Save as profile updates AimVector only. Keep the Roblox client value fixed. Apply the suggested RIVALS setting manually, then verify the turn distance in-game. If the game uses a nonlinear slider, adjust by measured distance instead of trusting the numeric estimate.
+1. Click **Start assessment**, keep **General FPS** selected and click **Continue**. If you already chose a mode, switch to **General FPS** using the top menu.
+2. In your game, aim at a landmark without zooming. Measure how far you move your mouse in centimeters to turn 360° and face the landmark again. Repeat a few times and use the average.
+3. In **Sensitivity Finder**, enter your DPI, hip-fire sensitivity, mousepad width, horizontal field of view and measured turn distance. Check the calibration box only if you measured the turn at those settings. For a quick comparison without a measurement, leave it unchecked and choose **Continue estimate** when prompted.
+4. Click **Begin movement test**. Move and click to pass the input check, then follow the guides. In blind rounds, click targets, hold left click while tracking and settle on stop targets for 80 ms before firing.
+5. Compare the recommendation with your current setting. **Save as profile** updates AimVector only. Apply any change manually in your game, keep DPI fixed and measure another turn to verify the result.
 
 ## Limitations
 
-The default RIVALS values are examples. The converter assumes constant yaw per sensitivity unit, with 0.07 degrees per count at sensitivity 1 for Valorant and 0.022 for CS2. Other games use the saved calibration. The range uses a perspective-projected grid and angular targets. Desktop mode simulates gain in app pixels per input count. It cannot predict the exact Windows slider setting.
+The default General FPS values are examples. The converter assumes constant yaw per sensitivity unit, with 0.07 degrees per count at sensitivity 1 for Valorant and 0.022 for CS2. Other games use the saved calibration. The range uses a perspective-projected grid and angular targets. Desktop mode simulates gain in app pixels per input count. It cannot predict the exact Windows slider setting.
 
 Scores are relative to a session. Confidence is a heuristic based on repeatability, margin and verification. A close or conflicting result keeps the baseline. Movement bias is measured at the midpoint of traces and cannot identify grip angle. Mouse input is collected during drills only. Saved reports include reduced paths and heatmaps. No settings are changed outside AimVector.
 
