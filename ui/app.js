@@ -1,0 +1,361 @@
+const $ = (q) => document.querySelector(q),
+  main = $("main"),
+  invoke = window.__TAURI__?.core.invoke;
+const linux =
+  navigator.platform.startsWith("Linux") && !!window.__TAURI__?.event;
+$("#platform").textContent = linux ? "Linux" : "Windows";
+const modes = [
+  "General Desktop",
+  "Valorant",
+  "CS2",
+  "Roblox • RIVALS",
+  "Universal FPS",
+  "Custom",
+];
+const pages = [
+  "Home",
+  "Sensitivity Finder",
+  "Mouse Analysis",
+  "Training",
+  "Converter",
+  "History",
+  "Settings",
+];
+const paths = [
+  "M3 10L12 3L21 10V21H15V14H9V21H3Z",
+  "M12 1V7M12 17V23M1 12H7M17 12H23M12 4A8 8 0 1 1 11.99 4",
+  "M5 9Q5 2 12 2Q19 2 19 9V15Q19 22 12 22Q5 22 5 15ZM12 6V10",
+  "M2 13H7L10 4L14 20L17 11H22",
+  "M3 7H21L16 2M21 17H3L8 22",
+  "M3 12A9 9 0 1 0 6 5L3 8M3 3V8H8M12 7V12L16 15",
+  "M3 6H21M3 12H21M3 18H21M8 4V8M16 10V14M9 16V20",
+];
+const icon = (n) =>
+  `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[n]}"/></svg>`;
+const defaults = [
+  [1, 90, 35, 20, 15, 15, 15],
+  [0.4, 103, 40, 15, 10, 20, 15],
+  [1.25, 106.26, 35, 20, 10, 20, 15],
+  [1, 90, 25, 25, 25, 10, 15],
+  [1, 100, 30, 20, 20, 15, 15],
+  [1, 100, 30, 20, 20, 15, 15],
+];
+let db = JSON.parse(localStorage.getItem("av1") || "null") || {
+  version: 1,
+  mode: 3,
+  game: "RIVALS",
+  profiles: {},
+  history: [],
+};
+let m = db.mode,
+  p,
+  page = 0,
+  report;
+const esc = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll('"', "&quot;");
+const fmt = (v, n = 4) => String(+v.toFixed(n)),
+  pct = (v) => fmt(v * 100, 1) + "%";
+const key = () => (m === 3 ? "3:" + db.game : String(m));
+function load() {
+  let [sens, fov, ...weights] = defaults[m];
+  p = db.profiles[key()] ??= {
+    sens,
+    fov,
+    weights,
+    dpi: 800,
+    pad: 40,
+    cm: 35,
+    calibrated: false,
+  };
+}
+function save() {
+  db.mode = m;
+  try {
+    localStorage.setItem("av1", JSON.stringify(db));
+  } catch {
+    alert("Local storage full. Results remain in memory only.");
+  }
+}
+load();
+function modal(title, msg, buttons) {
+  let d = $("dialog");
+  d.innerHTML =
+    "<h3>" +
+    esc(title) +
+    "</h3><p>" +
+    esc(msg) +
+    '</p><div class="actions"></div>';
+  for (let [name, action] of Object.entries(buttons)) {
+    let b = document.createElement("button");
+    b.textContent = name;
+    b.onclick = () => {
+      d.close();
+      action();
+    };
+    d.lastChild.append(b);
+  }
+  d.showModal();
+}
+const button = (text, fn, cls = "") =>
+  `<button class="${cls}" data-do="${fn}">${text}</button>`;
+const primary = (t, f) => button(t + " <span>→</span>", f, "primary");
+const stat = (k, v) => `<article><small>${k}</small><em>${v}</em></article>`;
+const card = (i, k, t, f) =>
+  button(icon(i) + "<b>→</b><h3>" + k + "</h3><p>" + t + "</p>", f, "card");
+const field = (id, label, value, min = 0, max = 100000) =>
+  `<label>${label}<input required type="number" id="${id}" min="${min}" max="${max}" step="any" value="${value}"></label>`;
+const options = (items, n) =>
+  items
+    .map(
+      (s, i) =>
+        `<option value="${i}" ${n === i ? "selected" : ""}>${esc(s)}</option>`,
+    )
+    .join("");
+const yaw = (mode, profile) =>
+  [0, 0.07, 0.022][mode] ||
+  914.4 / (profile.cm * (profile.dpi || 800) * profile.sens);
+const cm360 = (mode, a, s) =>
+  mode && a.dpi ? 914.4 / (a.dpi * s * yaw(mode, a)) : 0;
+const drills = [
+  "Flicks",
+  "Micro precision",
+  "Tracking",
+  "Target switching",
+  "Stop control",
+];
+const desc = [
+  "Snap to each new target",
+  "Correct small movements",
+  "Follow a moving target",
+  "Alternate between sides",
+  "Settle before clicking",
+];
+function render(n = page) {
+  page = n;
+  $("nav").innerHTML = pages
+    .map((s, i) => button(icon(i) + s, "page" + i, i === n ? "active" : ""))
+    .join("");
+  main.innerHTML = `<header><h1>${pages[n] || "Assessment report"}</h1>${n === 7 ? "" : `<select aria-label="Mode" id="mode">${options(modes, m)}</select>`}</header>`;
+  let recent = db.history.filter((r) => r.key === key());
+  if (n === 0) {
+    main.innerHTML += `<section class="hero"><canvas width="650" height="400"></canvas><div class="tag"><i></i> Guided assessment</div><h1>Find your sensitivity</h1><p>Compare three settings in a blind test and see where you aim best.</p>${primary("Start assessment", "page1")} &nbsp; <small>~ 5 min</small></section>
+ <div class="row space"><h2>Quick tools</h2>${button("Mouse Input Test","mouse-test","input-test")}</div><div class="grid">${card(2, "Mouse analysis", "Visualize drift and control", "page2") + card(3, "Training", "Practice individual skills", "page3") + card(4, "Converter", "Match settings across games", "page4")}</div>
+ <h2>Current profile</h2><section class="row"><div><small>Mouse DPI</small><h3>${p.dpi || "Unknown"}</h3></div><div><small>Sensitivity</small><h3>${p.sens}</h3></div><div><small>Last recommendation</small><h3>${recent.length ? fmt(recent[0].best) : "No tests yet"}</h3></div>${button("Edit profile", "page6")}</section>`;
+    hero();
+  }
+  if (n === 1 || n === 6) {
+    main.innerHTML += `<form><section><div class="tag">${n === 1 ? "01 / Setup" : "Local profile"}</div><h2>${m === 3 ? "Roblox • " + esc(db.game) : modes[m]}</h2>
+ ${
+   m === 3
+     ? '<label>Experience • enter a name to create or switch profiles<input id="game" list="games" maxlength="60" value="' +
+       esc(db.game) +
+       '"></label><datalist id="games">' +
+       Object.keys(db.profiles)
+         .filter((k) => k.startsWith("3:"))
+         .map((k) => '<option value="' + esc(k.slice(2)) + '">')
+         .join("") +
+       "</datalist>" +
+       button("Load experience", "game") +
+       "<hr>"
+     : ""
+ }
+ <div class="grid">${field("dpi", "Mouse DPI • 0 if unknown", p.dpi) + field("sens", m ? "Current sensitivity" : "Current multiplier", p.sens, 0.00001) + field("pad", "Mousepad width (cm)", p.pad, 1)}
+ ${m ? field("fov", "Horizontal FOV (°)", p.fov, 35, 155) : ""}${m >= 3 ? field("cm", "Measured cm / 360°", p.cm, 1, 500) : ""}</div>
+ <p class="space">${m >= 3 ? "In-game, line up with a landmark and measure mouse travel for one full hip-fire turn. Enter that distance above. Results assume linear sensitivity. With unknown DPI, camera scale is approximate." : m ? "Use hip-fire settings and leave mouse DPI unchanged." : "The desktop test simulates cursor gain from relative mouse movement. Compare relative changes only."}</p>
+ ${m >= 3 ? "<label><input type=checkbox id=calibrated " + (p.calibrated ? "checked" : "") + "> I measured this turn at the entered DPI and sensitivity</label>" : ""}
+ ${m === 5 ? '<h2>Scoring weights</h2><div class="grid">' + p.weights.map((v, i) => field("w" + i, ["Accuracy", "Speed", "Tracking", "Stopping", "Consistency"][i], v, 0, 100)).join("") + "</div>" : ""}
+ <div class="actions">${primary(n === 1 ? "Begin movement test" : "Save profile", n === 1 ? "start" : "save") + button("Measure DPI", "dpi")}</div></section></form>`;
+    if (n === 1)
+      main.innerHTML +=
+        "<h2>Up next</h2><p>45s movement analysis &nbsp; → &nbsp; 6 × 30s blind rounds &nbsp; → &nbsp; 45s verification</p>";
+  }
+  if (n === 2)
+    main.innerHTML +=
+      '<section><div class="tag">45 seconds</div><h2>How straight do you move?</h2><p>Trace horizontal, vertical and diagonal paths. See directional bias, smoothness and path efficiency. This measures movement, not physical grip angle.</p><div class="actions">' +
+      primary("Start analysis", "analysis") +
+      "</div></section>";
+  if (n === 3)
+    main.innerHTML =
+      "<header><h1>Training</h1><small>" +
+      modes[m] +
+      ' • 60s per drill</small></header><div class="grid">' +
+      drills
+        .map((d, i) =>
+          card(3, !m && i === 2 ? "Drag and follow" : d, desc[i], "train" + i),
+        )
+        .join("") +
+      "</div>";
+  if (n === 4) {
+    main.innerHTML +=
+      '<section><div class="tag">Match physical rotation</div><h2>Hip-fire converter</h2><div class="grid">' +
+      field("vd", "Source DPI", p.dpi || 800, 1) +
+      field("vs", "Sensitivity", m ? p.sens : 1, 0.00001) +
+      field("td", "Target DPI", p.dpi || 800, 1) +
+      '</div><div class="grid space"><label>From<select id="from">' +
+      options(modes, m || 2) +
+      '</select></label><label>To<select id="to">' +
+      options(modes, m === 1 ? 2 : 1) +
+      '</select></label></div><div id="out" class="space"></div></section>';
+    main.oninput = convert;
+    convert();
+  } else main.oninput = null;
+  if (n === 5)
+    main.innerHTML +=
+      "<p>Saved assessments for " +
+      esc(m === 3 ? db.game : modes[m]) +
+      "</p>" +
+      (recent
+        .map(
+          (r, i) =>
+            '<section class="row space"><div>' +
+            new Date(r.date).toLocaleString() +
+            "<p>" +
+            r.a.dpi +
+            " DPI • " +
+            r.conf +
+            " confidence</p></div><em>" +
+            fmt(r.a.sens) +
+            " → " +
+            fmt(r.best) +
+            "</em>" +
+            button("View report", "report" + i) +
+            "</section>",
+        )
+        .join("") ||
+        "<h2>No completed assessments yet</h2>" +
+          primary("Get started", "page1"));
+  if (n === 7) showReport();
+  window.scrollTo(0, 0);
+}
+function convert() {
+  let a = +$("#from").value,
+    b = +$("#to").value,
+    x = +$("#vd").value,
+    y = +$("#td").value,
+    s = +$("#vs").value;
+  let A = db.profiles[a === 3 ? "3:" + db.game : a],
+    B = db.profiles[b === 3 ? "3:" + db.game : b];
+  $("#out").innerHTML =
+    !a || !b
+      ? "Desktop gain has no rotation equivalent."
+      : (a >= 3 && (!A?.dpi || !A.calibrated)) ||
+          (b >= 3 && (!B?.dpi || !B.calibrated))
+        ? "Save a calibrated profile with DPI for each selected game."
+        : x * y * s > 0
+          ? "<em>" +
+            fmt((x * s * yaw(a, A)) / (y * yaw(b, B)), 6) +
+            "</em>" +
+            fmt(914.4 / (x * s * yaw(a, A)), 2) +
+            " cm / 360° • " +
+            (a >= 3 || b >= 3
+              ? "Estimated from saved calibration • " + esc(db.game)
+              : "Standard yaw values")
+          : "Enter positive values.";
+}
+function update() {
+  if (!$("form").reportValidity()) return false;
+  let weights =
+    m === 5 ? p.weights.map((_, i) => +$("#w" + i).value) : p.weights;
+  if (!weights.some(Boolean)) {
+    alert("Choose at least one positive weight.");
+    return false;
+  }
+  p.weights = weights;
+  if (m >= 3) p.calibrated = $("#calibrated").checked;
+  for (let k of ["dpi", "sens", "pad", "cm", "fov"])
+    if ($("#" + k)) p[k] = +$("#" + k).value;
+  save();
+  return true;
+}
+document.onchange = (e) => {
+  if (e.target.id === "mode") {
+    m = +e.target.value;
+    load();
+    save();
+    render();
+  }
+};
+document.onsubmit = (e) => e.preventDefault();
+document.onclick = (e) => {
+  let a = e.target.closest("button")?.dataset.do;
+  if (!a) return;
+  e.preventDefault();
+  if (a.startsWith("page")) render(+a.slice(4));
+  if (a === "game") {
+    db.game = $("#game").value.trim() || "RIVALS";
+    load();
+    save();
+    render();
+  }
+  if (a === "save" && update()) render(0);
+  if (a === "dpi" && update()) begin("dpi");
+  if (a === "start" && update()) {
+    if (m >= 3 && !p.calibrated)
+      modal(
+        "Uncalibrated camera",
+        "The 35 cm example may differ from your game. Enter a measured turn for a closer match, or continue for a relative comparison.",
+        { "Edit setup": () => {}, "Continue estimate": () => begin("full") },
+      );
+    else begin("full");
+  }
+  if (a === "mouse-test") begin("input");
+  if (a === "analysis") begin("analysis");
+  if (a.startsWith("train")) begin("train", +a.slice(5));
+  if (a.startsWith("report")) {
+    report = db.history.filter((r) => r.key === key())[+a.slice(6)];
+    render(7);
+  }
+  if (a === "extend") {
+    Object.assign(p, report.a);
+    begin("full", 0, report.rows[0].sens);
+  }
+  if (a === "copy" && !navigator.clipboard)
+    return alert("Copy manually: " + fmt(report.best, 6));
+  if (a === "copy")
+    navigator.clipboard
+      .writeText(fmt(report.best, 6))
+      .catch(() => alert("Copy manually: " + fmt(report.best, 6)));
+  if (a === "apply") modal("Apply manually", applyText(), { Done: () => {} });
+  if (a === "adopt") {
+    Object.assign(p, report.a, {
+      sens: report.best,
+      cm: (report.a.cm * report.a.sens) / report.best,
+    });
+    save();
+    render(0);
+  }
+};
+function hero() {
+  let c = $(".hero canvas").getContext("2d");
+  c.translate(350, 200);
+  for (let j = -12; j <= 12; j++)
+    for (let i = -17; i <= 17; i++) {
+      c.fillStyle = "#62f6d328";
+      c.fillRect(i * 22, j * 22, 2, 2);
+    }
+  for (let i = 0; i < 65; i++) {
+    c.strokeStyle = "rgba(87,245,213," + (0.045 + i * 0.003) + ")";
+    c.beginPath();
+    c.ellipse(38 - i * 0.6, 0, 305 - i * 3.8, 230 - i * 2.75, i * 0.026, 0, 7);
+    c.stroke();
+  }
+  c.strokeStyle = "#64ffda";
+  c.lineWidth = 3;
+  c.beginPath();
+  c.arc(0, 0, 44, 0, 7);
+  c.stroke();
+  for (let i = 0; i < 4; i++) {
+    c.rotate(Math.PI / 2);
+    c.fillStyle = "#63ffda";
+    c.fillRect(-2, 25, 4, 36);
+  }
+  c.shadowBlur = 30;
+  c.shadowColor = "#5fffd6";
+  c.beginPath();
+  c.arc(0, 0, 10, 0, 7);
+  c.fill();
+}
+render(0);

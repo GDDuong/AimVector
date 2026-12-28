@@ -1,0 +1,22 @@
+{
+  "productName": "AimVector",
+  "version": "0.1.0-BETA",
+  "identifier": "app.aimvector.desktop",
+  "build": { "frontendDist": "ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "AimVector v0.1-BETA",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 940,
+        "minHeight": 680
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": { "active": false }
+}

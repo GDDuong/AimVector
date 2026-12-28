@@ -1,1 +1,42 @@
-# AimVector
+# AimVector v0.1-BETA — Linux and Windows x64
+
+## Linux x64
+
+Extract the tar.gz and run ./AimVector-v0.1-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
+
+## Windows x64
+
+Extract the ZIP and launch AimVector-v0.1-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
+
+### Mouse input check
+
+Home → Quick tools → Mouse Input Test opens an untimed standalone check. Press R to clear the count and recenter the dot. Esc returns home. No scores are saved.
+
+Before a new assessment, training drill or movement analysis, move the dot and press and release the left mouse button. When both indicators turn green, the countdown starts automatically. These inputs do not affect your score. Esc opens retry options. The check repeats after an interruption or input mode change.
+
+### Windows input update
+
+Start Training → Tracking. The white crosshair stays centered for FPS drills, and the grid moves when you move the mouse. In Mouse Analysis the crosshair itself moves. Hold left click to turn the reticle yellow. The bottom line reports the input mode and whether movement or a button press was detected.
+
+The window requests unadjusted mouse deltas first, then standard pointer lock. If the runtime rejects both, AimVector uses foreground Windows cursor positions. Press Esc and select Retry in compatibility mode to force that fallback for the rest of the session. Pointer acceleration and display scaling can affect the fallback. Use the same mode throughout an assessment and restart it if you switch modes.
+
+## Starting with Roblox RIVALS
+
+1. In RIVALS, aim at a landmark without zooming. Measure the horizontal mouse travel in centimeters to turn once and return to it. Repeat and average. Keep the same DPI and camera settings.
+2. Open Sensitivity Finder. Replace the example values with your DPI, in-game sensitivity, measured travel and horizontal field of view. If DPI is unknown, use Measure DPI with a ruler. Check the measured-turn box only after calibration.
+3. Follow the movement guides. In blind rounds click targets, hold the button while tracking, and settle on stop targets for 80 ms before firing. Esc or focus loss lets you restart a round.
+4. Compare your report to the current setting. Save as profile updates AimVector only. Apply changes manually, then verify the turn distance in-game. If the game uses a nonlinear slider, adjust by measured distance instead of trusting the numeric estimate.
+
+## Limitations
+
+The default RIVALS values are examples. The converter assumes constant yaw per sensitivity unit, with 0.07 degrees per count at sensitivity 1 for Valorant and 0.022 for CS2. Other games use the saved calibration. The range uses a perspective-projected grid and angular targets. Desktop mode simulates gain in app pixels per input count. It cannot predict the exact Windows slider setting.
+
+Scores are relative to a session. Confidence is a heuristic based on repeatability, margin and verification. A close or conflicting result keeps the baseline. Movement bias is measured at the midpoint of traces and cannot identify grip angle. Mouse input is collected during drills only. Local WebView storage keeps profiles and the latest 50 assessments with reduced paths and heatmaps. No settings are changed outside AimVector.
+
+## Development
+
+On Linux install libwebkit2gtk-4.1-dev, libgtk-3-dev, build-essential and pkg-config, then run cargo build --locked --release. On Windows use stable Rust with the Windows MSVC toolchain, Visual Studio C++ Build Tools and WebView2. Run cargo build --locked --release from this directory. The frontend is embedded at build time. With a GNU cross build, include the matching WebView2Loader.dll beside the executable.
+
+Run Rust tests with rustc --test src/score.rs -o score-tests and run the resulting test executable. The frontend test uses Node and Playwright with CHROME set to the installed Chromium executable path. Run node tests/ui.cjs. This test mocks Tauri IPC and simulates a tied assessment. It does not validate native input.
+
+Before relying on results, test actual Windows focus loss, cursor release, input at 125–8000 Hz, physical turn distance at 60/144/240 Hz, and repeatability across sessions. These hardware checks remain outstanding.

@@ -1,0 +1,83 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME || "/usr/bin/chromium",
+    args: ["--no-sandbox"],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1150, height: 760 },
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.addInitScript(() => {
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd, data) =>
+            cmd === "capture"
+              ? true
+              : cmd === "samples"
+                ? []
+                : data.rows.map(() => 50),
+        },
+      };
+    });
+    await page.route("http://localhost:8000/**", (route) =>
+      route.fulfill({
+        path: "ui/" + new URL(route.request().url()).pathname.slice(1),
+      }),
+    );
+    await page.goto("http://localhost:8000/index.html");
+    page.setDefaultTimeout(3000);
+    await page.screenshot({ path: "/tmp/home.png" });
+    for (let mode = 0; mode < 6; mode++) {
+      await page.selectOption("#mode", String(mode));
+      for (let i = 0; i < 7; i++) await page.evaluate((n) => render(n), i);
+    }
+    await page.selectOption("#mode", "3");
+    await page.click("[data-do=page1]");
+    await page.check("#calibrated");
+    await page.click("[data-do=start]");
+    await page.click("dialog button:first-child");
+    await page.waitForTimeout(100);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+    assert.equal(
+      await page.locator("dialog h3").textContent(),
+      "Round stopped",
+    );
+    await page.click("dialog button:last-child");
+    await page.evaluate(async () => {
+      begin("full");
+      $("dialog").close();
+      for (let i = 0; i < 9; i++) {
+        await play(i === 0 ? "analysis" : i < 7 ? "test" : "verify", "Test");
+        for (let t = 0; round && t < 46; t += 0.1) {
+          step(t, []);
+          if (round)
+            step(t + 0.01, [
+              [
+                0,
+                (round.tx - round.x) / (i ? yaw(m, p) * round.sens : 0.55),
+                (round.ty - round.y) / (i ? yaw(m, p) * round.sens : 0.55),
+                1,
+              ],
+            ]);
+        }
+        await new Promise((r) => setTimeout(r, 0));
+        $("dialog").close();
+      }
+    });
+    assert.equal(await page.evaluate(() => report.conf), "Low");
+    assert.equal(await page.locator(".plot").count(), 3);
+    await page.reload();
+    await page.click("[data-do=page5]");
+    await page.click("[data-do=report0]");
+    assert.equal(await page.locator(".plot").count(), 3);
+    assert.deepEqual(errors, []);
+    console.log("UI flow passed");
+  } finally {
+    await browser.close();
+  }
+})();
