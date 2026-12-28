@@ -4,6 +4,13 @@
 
 Your aim has a sound department. It also has a mute button.
 
+### Mouse polling and game settings
+
+- Check Home for a polling-rate estimate. Windows uses the reported sample rate when exactly one mouse reports a positive value and no other mouse is present. With multiple devices, missing metadata or Linux X11, enter the configured Hz under Settings or Sensitivity Finder. Clear the field and save to restore automatic mode.
+- The manual value is shared across profiles. Reports record the rate and its source. Polling rate does not scale sensitivity or affect scoring.
+- RIVALS now records the Roblox client setting separately from the experience's hip-fire sensitivity. Recalibrate existing Roblox profiles before converting. Load another experience by name and select the single-slider option if it only uses the Roblox client setting.
+- Verified the standard Valorant and CS2 constants against published reference values. Physical rotation tests and hardware polling-rate validation are still pending.
+
 ### First assessment and saved data
 
 - New profiles start in **General FPS**. On your first click of **Start assessment** or **Sensitivity Finder**, confirm that mode or choose another. Cancel leaves the choice open. Use the top menu to switch later.

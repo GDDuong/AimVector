@@ -2,7 +2,7 @@
 
 **Which mouse sensitivity actually works for you?** Try three settings without seeing the numbers, then compare your accuracy, speed and control. AimVector runs offline on Windows and Linux using Rust and Tauri.
 
-[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/f929edc395e15a708fe1441d3aa285534f314445/v0.2-BETA/AimVector-v0.2-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/f929edc395e15a708fe1441d3aa285534f314445/v0.2-BETA/AimVector-v0.2-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
+[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/97ae976253e50d1346a068521307387807b6bd3e/v0.2-BETA/AimVector-v0.2-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/97ae976253e50d1346a068521307387807b6bd3e/v0.2-BETA/AimVector-v0.2-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
 
 ![AimVector home with General FPS selected](docs/media/home.png)
 
@@ -65,12 +65,21 @@ Start Training → Tracking. The white crosshair stays centered for FPS drills, 
 
 The window requests unadjusted mouse deltas first, then standard pointer lock. If the runtime rejects both, AimVector uses foreground Windows cursor positions. Press Esc and select Retry in compatibility mode to force that fallback for the rest of the session. Pointer acceleration and display scaling can affect the fallback. Use the same mode throughout an assessment and restart it if you switch modes.
 
+## Mouse polling and game settings
+
+- Check Home for a polling-rate estimate. Windows uses the reported sample rate when exactly one mouse reports a positive value and no other mouse is present. With multiple devices, missing metadata or Linux X11, enter the configured Hz under Settings or Sensitivity Finder. Clear the field and save to restore automatic mode.
+- The manual value is shared across profiles. Reports record the rate and its source. Polling rate does not scale sensitivity or affect scoring.
+- RIVALS now records the Roblox client setting separately from the experience's hip-fire sensitivity. Recalibrate existing Roblox profiles before converting. Load another experience by name and select the single-slider option if it only uses the Roblox client setting.
+- Verified the standard Valorant and CS2 constants against published reference values. Physical rotation tests and hardware polling-rate validation are still pending.
+
+[Conversion math, game settings and source references](docs/conversions.md)
+
 ## Starting with Roblox RIVALS
 
 1. In RIVALS, aim at a landmark without zooming. Measure the horizontal mouse travel in centimeters to turn once and return to it. Repeat and average. Keep the same DPI and camera settings.
-2. Open Sensitivity Finder. Replace the example values with your DPI, in-game sensitivity, measured travel and horizontal field of view. If DPI is unknown, use Measure DPI with a ruler. Check the measured-turn box only after calibration.
+2. Open Sensitivity Finder. Replace the example values with your DPI, Roblox client sensitivity, RIVALS hip-fire sensitivity, measured travel and horizontal field of view. If DPI is unknown, use Measure DPI with a ruler. Check the measured-turn box only after calibration.
 3. Follow the movement guides. In blind rounds click targets, hold the button while tracking, and settle on stop targets for 80 ms before firing. Esc or focus loss lets you restart a round.
-4. Compare your report to the current setting. Save as profile updates AimVector only. Apply changes manually, then verify the turn distance in-game. If the game uses a nonlinear slider, adjust by measured distance instead of trusting the numeric estimate.
+4. Compare your report to the current setting. Save as profile updates AimVector only. Keep the Roblox client value fixed. Apply the suggested RIVALS setting manually, then verify the turn distance in-game. If the game uses a nonlinear slider, adjust by measured distance instead of trusting the numeric estimate.
 
 ## Limitations
 
