@@ -4,6 +4,14 @@
 
 [Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/f929edc395e15a708fe1441d3aa285534f314445/v0.2-BETA/AimVector-v0.2-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/f929edc395e15a708fe1441d3aa285534f314445/v0.2-BETA/AimVector-v0.2-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
 
+![AimVector home with General FPS selected](docs/media/home.png)
+
+## What does the recommendation mean?
+
+AimVector compares settings **inside the app**. Whether a recommendation improves your performance in a real game is still an open question. [See the validation plan and v1.0 roadmap](docs/validation.md) or [record a comparison in your game](docs/transfer.csv).
+
+The first block shuffles the settings. The second reverses that order, so each setting has the same average position. That repeats one setting in the middle. The final verification pair is randomized separately.
+
 ## First run
 
 1. Open **Home → Mouse Input Test**. Move the dot, hold left click and release it. Press Esc to return.
@@ -12,6 +20,19 @@
 4. Read the report before changing anything. If the scores are close, keeping your current sensitivity is a perfectly good result. Your mouse is allowed to win the argument.
 
 Use **Training** for a single drill or **History** to compare earlier sessions. AimVector never edits your game files.
+
+## Inside the range
+
+![Tracking drill with the target moving relative to the center crosshair](docs/media/tracking.gif)
+
+*Tracking in v0.2-BETA with simulated mouse input. Hold left click and keep the moving ring over the center crosshair.*
+
+<details>
+<summary>See all five training drills</summary>
+
+![Training menu showing flicks, micro precision, tracking, target switching and stop control](docs/media/training.png)
+
+</details>
 
 ## First assessment and saved data
 
