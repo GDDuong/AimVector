@@ -21,15 +21,17 @@ const { chromium } = require("playwright"),
       window.__TAURI__ = {
         core: {
           invoke: async (cmd, data) =>
-            cmd === "read_state"
-              ? JSON.parse(localStorage.getItem("mockFile"))
-              : cmd === "write_state"
-                ? localStorage.setItem("mockFile", JSON.stringify(data.state))
-                : cmd === "capture"
-                  ? true
-                  : cmd === "samples"
-                    ? []
-                    : data.rows.map(() => 50),
+            cmd === "mouse_rates"
+              ? window.mockMouseRates || [1000]
+              : cmd === "read_state"
+                ? JSON.parse(localStorage.getItem("mockFile"))
+                : cmd === "write_state"
+                  ? localStorage.setItem("mockFile", JSON.stringify(data.state))
+                  : cmd === "capture"
+                    ? true
+                    : cmd === "samples"
+                      ? []
+                      : data.rows.map(() => 50),
         },
       };
     });
@@ -91,7 +93,28 @@ const { chromium } = require("playwright"),
     }
     await page.selectOption("#mode", "3");
     await page.click("[data-do=page1]");
+    assert.match(await page.textContent("#rate-status"), /1000 Hz/);
+    await page.evaluate(() => (window.mockMouseRates = [125, 1000]));
+    await page.click("[data-do=rescan]");
+    assert.match(await page.textContent("#rate-status"), /Multiple/);
+    await page.fill("#polling", "8000");
+    await page.fill("#clientSens", "0.4");
     await page.check("#calibrated");
+    await page.fill("#clientSens", "0.5");
+    assert.equal(await page.isChecked("#calibrated"), false);
+    await page.check("#calibrated");
+    await page.evaluate(() => update());
+    await page.click("[data-do=page4]");
+    assert.match(await page.textContent("#out"), /Keep Roblox at 0.5/);
+    await page.selectOption("#from", "1");
+    await page.selectOption("#to", "2");
+    await page.fill("#vs", "0.4");
+    assert.equal(await page.textContent("#out em"), "1.272727");
+    await page.fill("#td", "1600");
+    assert.equal(await page.textContent("#out em"), "0.636364");
+    await page.click("[data-do=page1]");
+    assert.equal(await page.inputValue("#polling"), "8000");
+    assert.equal(await page.inputValue("#clientSens"), "0.5");
     await page.click("[data-do=start]");
     await page.click("dialog button:first-child");
     await page.waitForTimeout(100);

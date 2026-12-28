@@ -15,17 +15,19 @@ const { chromium } = require("playwright"),
       window.__TAURI__ = {
         core: {
           invoke: async (cmd, data) =>
-            cmd === "read_state"
-              ? JSON.parse(localStorage.getItem("mockFile"))
-              : cmd === "write_state"
-                ? localStorage.setItem("mockFile", JSON.stringify(data.state))
-                : cmd === "capture"
-                  ? true
-                  : cmd === "samples"
-                    ? window.sampleTest
-                      ? [[0, 5, 2, 0]]
-                      : []
-                    : data.rows.map(() => 50),
+            cmd === "mouse_rates"
+              ? window.mockMouseRates || [1000]
+              : cmd === "read_state"
+                ? JSON.parse(localStorage.getItem("mockFile"))
+                : cmd === "write_state"
+                  ? localStorage.setItem("mockFile", JSON.stringify(data.state))
+                  : cmd === "capture"
+                    ? true
+                    : cmd === "samples"
+                      ? window.sampleTest
+                        ? [[0, 5, 2, 0]]
+                        : []
+                      : data.rows.map(() => 50),
         },
       };
     });

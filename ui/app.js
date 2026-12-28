@@ -70,6 +70,7 @@ function load() {
     cm: 35,
     calibrated: false,
   };
+  if (m === 3 && !p.clientOnly && !p.clientSens) p.calibrated = false;
 }
 let writes = Promise.resolve();
 let writable = true;
@@ -197,8 +198,50 @@ const desc = [
   "Alternate between sides",
   "Settle before clicking",
 ];
+let deviceRates = [];
+function rateLabel() {
+  if (db.polling) return db.polling + " Hz • manual";
+  if (deviceRates.length === 1 && deviceRates[0] > 0)
+    return deviceRates[0] + " Hz • reported";
+  return "Unknown";
+}
+async function detectRate() {
+  const status = $("#rate-status");
+  try {
+    deviceRates = await invoke("mouse_rates");
+    if (!Array.isArray(deviceRates)) deviceRates = [];
+  } catch {
+    deviceRates = [];
+  }
+  if (!status || !status.isConnected) return;
+  const rates = deviceRates.filter((x) => x > 0);
+  status.textContent =
+    deviceRates.length > 1
+      ? "Multiple pointers detected. Choose manually." +
+        (rates.length ? " Reported Hz: " + rates.join(", ") : "")
+      : rates.length
+        ? "Device reports " + rates[0] + " Hz. Verify in mouse software."
+        : "No reliable device rate. Enter the setting from your mouse software.";
+}
+function rateFields() {
+  return `<div class="row space"><label>Polling rate (Hz) • blank for automatic<input id="polling" type="number" min="1" max="100000" step="1" list="rates" placeholder="Automatic" value="${db.polling || ""}"></label><datalist id="rates">${[125, 250, 500, 1000, 2000, 4000, 8000].map((x) => '<option value="' + x + '">').join("")}</datalist><small id="rate-status">Checking mouse…</small>${button("Rescan", "rescan")}</div>`;
+}
+function isRivals() {
+  return db.game.toLowerCase() === "rivals";
+}
+function sliderLabel(a) {
+  return a.clientOnly
+    ? "Roblox client sensitivity"
+    : db.game + " hip-fire sensitivity";
+}
+function robloxFields() {
+  return `<div class="space">${isRivals() ? "" : '<label><input type="checkbox" id="clientOnly" ' + (p.clientOnly ? "checked" : "") + "> This experience only uses the Roblox slider</label>"}
+ <div id="clientRow" ${p.clientOnly ? "hidden" : ""}><label>Roblox client sensitivity • keep fixed<input id="clientSens" type="number" step="any" min="0.00001" max="4" placeholder="Enter your Roblox setting" value="${p.clientSens ?? ""}" ${p.clientOnly ? "disabled" : "required"}></label></div>
+ <p>Measure the turn with these settings. Changing either slider requires a new measurement. Only the selected slider is adjusted.</p></div>`;
+}
 function render(n = page) {
   page = n;
+  modes[3] = "Roblox • " + db.game;
   $("nav").innerHTML = pages
     .map((s, i) => button(icon(i) + s, "page" + i, i === n ? "active" : ""))
     .join("");
@@ -207,8 +250,11 @@ function render(n = page) {
   if (n === 0) {
     main.innerHTML += `<section class="hero"><canvas width="650" height="400"></canvas><div class="tag"><i></i> Guided assessment</div><h1>Find your sensitivity</h1><p>Compare three settings in a blind test and see where you aim best.</p>${primary("Start assessment", "page1")} &nbsp; <small>~ 5 min</small></section>
  <div class="row space"><h2>Quick tools</h2>${button("Mouse Input Test", "mouse-test", "input-test")}</div><div class="grid">${card(2, "Mouse analysis", "Visualize drift and control", "page2") + card(3, "Training", "Practice individual skills", "page3") + card(4, "Converter", "Match settings across games", "page4")}</div>
- <h2>Current profile</h2><section class="row"><div><small>Mouse DPI</small><h3>${p.dpi || "Unknown"}</h3></div><div><small>Sensitivity</small><h3>${p.sens}</h3></div><div><small>Last recommendation</small><h3>${recent.length ? fmt(recent[0].best) : "No tests yet"}</h3></div>${button("Edit profile", "page6")}</section>`;
+ <h2>Current profile</h2><section class="row"><div><small>Mouse DPI</small><h3>${p.dpi || "Unknown"}</h3></div><div><small>Polling rate</small><h3 id="homeRate">${rateLabel()}</h3></div><div><small>Sensitivity</small><h3>${p.sens}</h3></div><div><small>Last recommendation</small><h3>${recent.length ? fmt(recent[0].best) : "No tests yet"}</h3></div>${button("Edit profile", "page6")}</section>`;
     hero();
+    detectRate().then(() => {
+      if ($("#homeRate")) $("#homeRate").textContent = rateLabel();
+    });
   }
   if (n === 1 || n === 6) {
     main.innerHTML += `<form><section><div class="tag">${n === 1 ? "01 / Setup" : "Local profile"}</div><h2>${m === 3 ? "Roblox • " + esc(db.game) : modes[m]}</h2>
@@ -226,15 +272,39 @@ function render(n = page) {
        "<hr>"
      : ""
  }
- <div class="grid">${field("dpi", "Mouse DPI • 0 if unknown", p.dpi) + field("sens", m ? "Current sensitivity" : "Current multiplier", p.sens, 0.00001) + field("pad", "Mousepad width (cm)", p.pad, 1)}
+ <div class="grid">${field("dpi", "Mouse DPI • 0 if unknown", p.dpi) + field("sens", m === 3 ? esc(sliderLabel(p)) : m ? "Current sensitivity" : "Current multiplier", p.sens, 0.00001, m === 3 && p.clientOnly ? 4 : 100000) + field("pad", "Mousepad width (cm)", p.pad, 1)}
  ${m ? field("fov", "Horizontal FOV (°)", p.fov, 35, 155) : ""}${m >= 3 ? field("cm", "Measured cm / 360°", p.cm, 1, 500) : ""}</div>
+ ${m === 3 ? robloxFields() : ""}
+ ${rateFields()}
  <p class="space">${m >= 3 ? "In-game, line up with a landmark and measure mouse travel for one full hip-fire turn. Enter that distance above. Results assume linear sensitivity. With unknown DPI, camera scale is approximate." : m ? "Use hip-fire settings and leave mouse DPI unchanged." : "The desktop test simulates cursor gain from relative mouse movement. Compare relative changes only."}</p>
  ${m >= 3 ? "<label><input type=checkbox id=calibrated " + (p.calibrated ? "checked" : "") + "> I measured this turn at the entered DPI and sensitivity</label>" : ""}
  ${m === 5 ? '<h2>Scoring weights</h2><div class="grid">' + p.weights.map((v, i) => field("w" + i, ["Accuracy", "Speed", "Tracking", "Stopping", "Consistency"][i], v, 0, 100)).join("") + "</div>" : ""}
  <div class="actions">${primary(n === 1 ? "Begin movement test" : "Save profile", n === 1 ? "start" : "save") + button("Measure DPI", "dpi")}</div></section></form>`;
+    detectRate();
+    $("form").oninput = (e) => {
+      if (
+        m >= 3 &&
+        ["sens", "clientSens", "clientOnly", "dpi", "cm", "fov"].includes(
+          e.target.id,
+        )
+      )
+        $("#calibrated").checked = false;
+      if (e.target.id === "clientOnly") {
+        const only = e.target.checked;
+        $("#clientRow").hidden = only;
+        $("#clientSens").disabled = only;
+        $("#clientSens").required = !only;
+        $("#sens").max = only ? 4 : 100000;
+        $("#sens").parentElement.firstChild.nodeValue = sliderLabel({
+          clientOnly: only,
+        });
+      }
+    };
     if (n === 1)
-      main.innerHTML +=
-        "<h2>Up next</h2><p>45s movement analysis &nbsp; → &nbsp; 6 × 30s blind rounds &nbsp; → &nbsp; 45s verification</p>";
+      main.insertAdjacentHTML(
+        "beforeend",
+        "<h2>Up next</h2><p>45s movement analysis &nbsp; → &nbsp; 6 × 30s blind rounds &nbsp; → &nbsp; 45s verification</p>",
+      );
   }
   if (n === 2)
     main.innerHTML +=
@@ -244,7 +314,7 @@ function render(n = page) {
   if (n === 3)
     main.innerHTML =
       "<header><h1>Training</h1><small>" +
-      modes[m] +
+      esc(modes[m]) +
       ' • 60s per drill</small></header><div class="grid">' +
       drills
         .map((d, i) =>
@@ -303,20 +373,52 @@ function convert() {
     s = +$("#vs").value;
   let A = db.profiles[a === 3 ? "3:" + db.game : a],
     B = db.profiles[b === 3 ? "3:" + db.game : b];
+  const roblox = a === 3 || b === 3;
+  const profile = a === 3 ? A : B;
+  if (roblox && !profile?.clientOnly && !profile?.clientSens) {
+    $("#out").textContent =
+      "Save the Roblox client and experience sensitivities in Settings and measure a full turn.";
+    return;
+  }
+  if (![x, y, s].every((v) => Number.isFinite(v) && v > 0)) {
+    $("#out").textContent = "Enter positive values.";
+    return;
+  }
+  const result =
+    a && b && (a < 3 || A?.calibrated) && (b < 3 || B?.calibrated)
+      ? (x * s * yaw(a, A)) / (y * yaw(b, B))
+      : 0;
+  if (
+    (a === 3 && A?.clientOnly && s > 4) ||
+    (b === 3 && B?.clientOnly && result > 4)
+  ) {
+    $("#out").textContent =
+      "Outside the Roblox client slider range. Adjust DPI.";
+    return;
+  }
   $("#out").innerHTML =
     !a || !b
       ? "Desktop gain has no rotation equivalent."
       : (a >= 3 && (!A?.dpi || !A.calibrated)) ||
           (b >= 3 && (!B?.dpi || !B.calibrated))
         ? "Save a calibrated profile with DPI for each selected game."
-        : x * y * s > 0
+        : x > 0 && y > 0 && s > 0
           ? "<em>" +
-            fmt((x * s * yaw(a, A)) / (y * yaw(b, B)), 6) +
+            fmt(result, 6) +
             "</em>" +
             fmt(914.4 / (x * s * yaw(a, A)), 2) +
             " cm / 360° • " +
             (a >= 3 || b >= 3
-              ? "Estimated from saved calibration • " + esc(db.game)
+              ? "Estimated from saved calibration" +
+                (roblox
+                  ? " • " +
+                    (a === 3 ? "Source" : "Target") +
+                    " slider: " +
+                    esc(sliderLabel(profile)) +
+                    (profile.clientOnly
+                      ? ""
+                      : " • Keep Roblox at " + profile.clientSens)
+                  : "")
               : "Standard yaw values")
           : "Enter positive values.";
 }
@@ -328,6 +430,15 @@ function update() {
     alert("Choose at least one positive weight.");
     return false;
   }
+  if (m === 3) {
+    if ($("#game").value.trim() !== db.game) {
+      alert("Load the experience before saving its settings.");
+      return false;
+    }
+    p.clientOnly = !!$("#clientOnly")?.checked;
+    p.clientSens = p.clientOnly ? null : +$("#clientSens").value;
+  }
+  db.polling = +$("#polling").value || null;
   p.weights = weights;
   if (m >= 3) p.calibrated = $("#calibrated").checked;
   for (let k of ["dpi", "sens", "pad", "cm", "fov"])
@@ -350,6 +461,7 @@ document.onclick = (e) => {
   e.preventDefault();
   if (a === "page1" && !db.modeChosen) return chooseMode();
   if (a.startsWith("page")) render(+a.slice(4));
+  if (a === "rescan") detectRate();
   if (a === "game") {
     db.game = $("#game").value.trim() || "RIVALS";
     load();
@@ -390,6 +502,7 @@ document.onclick = (e) => {
       sens: report.best,
       cm: (report.a.cm * report.a.sens) / report.best,
     });
+    if (m >= 3 && report.best !== report.a.sens) p.calibrated = false;
     save();
     render(0);
   }

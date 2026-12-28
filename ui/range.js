@@ -70,6 +70,8 @@ function begin(type, skill = 0, center = p.sens) {
   let candidates = [center * 0.8, center, center * 1.25].map((v) =>
     Math.abs(v - p.sens) < 1e-9 ? p.sens : v,
   );
+  if (m === 3 && p.clientOnly)
+    candidates = [...new Set(candidates.map((x) => Math.min(x, 4)))];
   if (!candidates.some((v) => Math.abs(v - p.sens) < 1e-9))
     candidates.push(p.sens);
   let order = candidates.slice();
@@ -800,7 +802,7 @@ function decide(s, checks) {
       ? [top.sens, second.sens, ...(!verified ? [s.base.sens] : [])]
       : [top.sens];
   return {
-    a: { ...p },
+    a: { ...p, rate: rateLabel() },
     key: key(),
     date: Date.now(),
     conf,
@@ -868,6 +870,7 @@ function showReport() {
  <p class="space">At ${fmt(top.sens)}, accuracy changed by ${fmt((top.accuracy - base.accuracy) * 100, 1)} percentage points and speed by ${fmt(top.speed - base.speed, 2)} hits/s compared with baseline. ${top.over > top.under ? "Overshoots were more common. Practice stopping on the target." : top.under > top.over ? "Short clicks were more common. Practice reaching the center before firing." : ""}</p>
  ${previous ? "<p>Previous recommendation • " + fmt(previous.best) + " at " + previous.a.dpi + " DPI</p>" : ""}
  <div class="actions">${primary("Copy sensitivity", "copy") + button("How to apply", "apply") + button("Save as profile", "adopt") + button("Retest", "page1") + button("Explore around " + fmt(top.sens), "extend")}</div></section>
+ <p class="space">Polling rate • ${esc(a.rate || "Not recorded")}</p>
  <div class="grid space">${stat("Effective DPI", m && a.dpi ? fmt(best * a.dpi, 2) : "—") + stat("cm / 360°", cm ? fmt(cm, 2) : "—") + stat("Tracking at leading setting", pct(top.track))}</div>
  ${cm / 2 > a.pad ? "<p>One 180° turn exceeds your mousepad width.</p>" : ""}`;
   let c = chart("Accuracy & speed by sensitivity", "plot"),
@@ -924,7 +927,12 @@ function applyText() {
         : "Compare relative gain in Windows Settings → Bluetooth & devices → Mouse. The Windows slider is nonlinear. Try small changes and retest.",
       "VALORANT → Settings → General → Mouse → Sensitivity: Aim",
       "CS2 → Settings → Keyboard / Mouse → Mouse Sensitivity",
-      "RIVALS → Settings → Controls. Adjust your hip-fire sensitivity, then verify with a measured 360° turn. Values are estimates.",
+      report.a.clientOnly
+        ? "Adjust Roblox client sensitivity. Verify with a full turn."
+        : db.game +
+          " • Adjust only the experience hip-fire sensitivity. Keep Roblox client sensitivity at " +
+          (report.a.clientSens ?? "its original value") +
+          ". Verify the turn distance.",
       "Use the hip-fire sensitivity control and verify the measured turn distance.",
       "Use the hip-fire sensitivity control and verify the measured turn distance.",
     ][m] +

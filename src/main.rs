@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 #[cfg(target_os = "linux")]
 mod linux;
+mod polling;
 mod score;
 mod storage;
 #[cfg(windows)]
@@ -101,6 +102,7 @@ fn main() {
             win::capture,
             win::samples,
             storage::read_state,
+            polling::mouse_rates,
             storage::write_state,
             scores
         ])
@@ -119,6 +121,7 @@ fn main() {
             linux::capture,
             linux::samples,
             storage::read_state,
+            polling::mouse_rates,
             storage::write_state,
             scores
         ]);
