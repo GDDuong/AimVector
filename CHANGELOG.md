@@ -1,6 +1,8 @@
 # Changelog
 
-## v0.3-BETA — Two sliders walk into a Roblox game
+## v0.3-BETA
+
+**Two sliders walk into a Roblox game**
 
 This release gives the polling and calibration changes from the final v0.2 refresh their own version. If you already installed that refresh, your settings and scores carry over.
 
@@ -15,7 +17,11 @@ This release gives the polling and calibration changes from the final v0.2 refre
 
 Extract the new archive into its own folder. Keep WebView2Loader.dll next to the Windows executable. Linux requires GTK 3, WebKitGTK 4.1 and X11 or XWayland. The builds are unsigned. The app keeps using the same AimVector data folder, so there is no need to move your history.
 
-## v0.2-BETA — Now you can hear the miss
+## v0.2-BETA
+
+**Mouse polling and Roblox calibration**
+
+*Now you can hear the miss*
 
 Your aim has a sound department. It also has a mute button.
 
@@ -47,7 +53,9 @@ Your aim has a sound department. It also has a mute button.
 
 Choose the Windows x64 ZIP for Windows 10/11 with WebView2. Keep the DLL beside the executable. The Linux x64 tarball targets Debian 13 with GTK 3, WebKitGTK 4.1 and X11 or XWayland. Both builds are unsigned. Physical audio playback, high polling rates and game-specific calibration still need hardware testing.
 
-## v0.1-BETA — Is this thing on?
+## v0.1-BETA
+
+**Is this thing on?**
 
 The mouse gets a sound check before the player gets a score. If it fails, the clock waits.
 

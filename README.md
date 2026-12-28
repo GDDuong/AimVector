@@ -4,6 +4,14 @@
 
 [Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/53819fb1ee6940250ee4ed72692e1070cf5773ed/v0.3-BETA/AimVector-v0.3-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/53819fb1ee6940250ee4ed72692e1070cf5773ed/v0.3-BETA/AimVector-v0.3-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
 
+## How AimVector was built
+
+**AimVector is vibe-coded.** The project creator credits **GPT-6.3 Astra** and **OpenAI Codex** as development tools. The process started with a conversation about finding a better mouse sensitivity. AI helped plan features, write Rust and JavaScript, debug input problems, run tests and prepare releases.
+
+The standalone mouse test came from a real bug report. When the cursor disappeared during drills, we needed a way to check movement and clicks before the timer started.
+
+The app runs offline. Its scoring code compares your results locally, and your aim data stays on your device. The recommendations are estimates. Try them in your game before committing to a new setting.
+
 ![AimVector home with General FPS selected](docs/media/home.png)
 
 ## What does the recommendation mean?
