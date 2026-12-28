@@ -1,0 +1,29 @@
+# Rust and generated Tauri schemas. Cargo.lock stays tracked.
+/target/
+/gen/
+/score-tests
+/score-tests.exe
+*.pdb
+
+# Local tests, runtime files and release staging
+/node_modules/
+/playwright-report/
+/test-results/
+/.av-runtime/
+/dist/
+/AimVector-*.zip
+/AimVector-*.tar.gz
+
+# Local secrets, signing material and editor settings
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
