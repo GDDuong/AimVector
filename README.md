@@ -1,17 +1,24 @@
-# AimVector
+# AimVector v0.2-BETA
 
 **Which mouse sensitivity actually works for you?** Try three settings without seeing the numbers, then compare your accuracy, speed and control. AimVector runs offline on Windows and Linux using Rust and Tauri.
 
-[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/0e5bb8362528a68fb4ac62d6405f6a9865169b62/v0.2-BETA/AimVector-v0.2-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/0e5bb8362528a68fb4ac62d6405f6a9865169b62/v0.2-BETA/AimVector-v0.2-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
+[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/f929edc395e15a708fe1441d3aa285534f314445/v0.2-BETA/AimVector-v0.2-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/f929edc395e15a708fe1441d3aa285534f314445/v0.2-BETA/AimVector-v0.2-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
 
 ## First run
 
 1. Open **Home → Mouse Input Test**. Move the dot, hold left click and release it. Press Esc to return.
-2. Choose Roblox RIVALS, Valorant, CS2, Universal FPS, General Desktop or Custom. Enter your current settings in **Sensitivity Finder**.
+2. Click **Start assessment**. Keep **General FPS** or pick Roblox RIVALS, Valorant, CS2, General Desktop or Custom. Enter your current settings in **Sensitivity Finder**.
 3. Allow about five minutes for movement analysis, six blind rounds and verification. Try to be both fast and accurate. The test includes tracking, so remember to hold left click.
 4. Read the report before changing anything. If the scores are close, keeping your current sensitivity is a perfectly good result. Your mouse is allowed to win the argument.
 
 Use **Training** for a single drill or **History** to compare earlier sessions. AimVector never edits your game files.
+
+## First assessment and saved data
+
+- New profiles start in **General FPS**. On your first click of **Start assessment** or **Sensitivity Finder**, confirm that mode or choose another. Cancel leaves the choice open. Use the top menu to switch later.
+- The previous Universal FPS profile keeps its calibration under the new name. Existing users see their last selected mode in the picker.
+- Profiles, the last 50 assessments, the mode choice and sound and animation preferences now share one file. Windows uses `%APPDATA%\AimVector\state.json`. Linux uses `$XDG_DATA_HOME/AimVector/state.json`, normally `~/.local/share/AimVector/state.json`.
+- When the file is missing, AimVector imports existing WebView data under the same OS account. The original data stays in place. Close the app before copying the file for backup or transfer.
 
 ## Sound and motion
 
@@ -48,7 +55,7 @@ The window requests unadjusted mouse deltas first, then standard pointer lock. I
 
 The default RIVALS values are examples. The converter assumes constant yaw per sensitivity unit, with 0.07 degrees per count at sensitivity 1 for Valorant and 0.022 for CS2. Other games use the saved calibration. The range uses a perspective-projected grid and angular targets. Desktop mode simulates gain in app pixels per input count. It cannot predict the exact Windows slider setting.
 
-Scores are relative to a session. Confidence is a heuristic based on repeatability, margin and verification. A close or conflicting result keeps the baseline. Movement bias is measured at the midpoint of traces and cannot identify grip angle. Mouse input is collected during drills only. Local WebView storage keeps profiles and the latest 50 assessments with reduced paths and heatmaps. No settings are changed outside AimVector.
+Scores are relative to a session. Confidence is a heuristic based on repeatability, margin and verification. A close or conflicting result keeps the baseline. Movement bias is measured at the midpoint of traces and cannot identify grip angle. Mouse input is collected during drills only. Saved reports include reduced paths and heatmaps. No settings are changed outside AimVector.
 
 ## Development and license
 

@@ -4,6 +4,13 @@
 
 Your aim has a sound department. It also has a mute button.
 
+### First assessment and saved data
+
+- New profiles start in **General FPS**. On your first click of **Start assessment** or **Sensitivity Finder**, confirm that mode or choose another. Cancel leaves the choice open. Use the top menu to switch later.
+- The previous Universal FPS profile keeps its calibration under the new name. Existing users see their last selected mode in the picker.
+- Profiles, the last 50 assessments, the mode choice and sound and animation preferences now share one file. Windows uses `%APPDATA%\AimVector\state.json`. Linux uses `$XDG_DATA_HOME/AimVector/state.json`, normally `~/.local/share/AimVector/state.json`.
+- When the file is missing, AimVector imports existing WebView data under the same OS account. The original data stays in place. Close the app before copying the file for backup or transfer.
+
 ### Sound effects
 
 - Hear separate cues for button taps, mouse presses, countdown ticks, the start signal, hits, misses and round completion.
@@ -16,9 +23,9 @@ Your aim has a sound department. It also has a mute button.
 - Menus, cards and dialogs ease into view. The home graphic has a subtle breathing animation.
 - Animation defaults follow the system reduced-motion preference. Change the toggle independently of sound. Both preferences persist locally.
 
-### Upgrading from v0.1
+### Upgrading from v0.1 or an earlier v0.2 build
 
-- Extract the new archive into a separate folder. Use the same OS account and keep the app data to retain profiles and history. No data migration is required.
+- Extract the new archive into a separate folder. Use the same OS account and keep the app data to retain profiles and history. Import runs automatically on first launch.
 - The scoring model, target positions and input checks are unchanged. Regression coverage now includes audio activation, muting and saved animation preferences.
 
 ### Compatibility
