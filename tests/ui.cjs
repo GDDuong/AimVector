@@ -12,20 +12,24 @@ const { chromium } = require("playwright"),
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.addInitScript(() => {
-      window.startedSounds=0;
-      const start=OscillatorNode.prototype.start;
-      OscillatorNode.prototype.start=function(...args){
+      window.startedSounds = 0;
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...args) {
         window.startedSounds++;
-        return start.apply(this,args);
+        return start.apply(this, args);
       };
       window.__TAURI__ = {
         core: {
           invoke: async (cmd, data) =>
-            cmd === "capture"
-              ? true
-              : cmd === "samples"
-                ? []
-                : data.rows.map(() => 50),
+            cmd === "read_state"
+              ? JSON.parse(localStorage.getItem("mockFile"))
+              : cmd === "write_state"
+                ? localStorage.setItem("mockFile", JSON.stringify(data.state))
+                : cmd === "capture"
+                  ? true
+                  : cmd === "samples"
+                    ? []
+                    : data.rows.map(() => 50),
         },
       };
     });
@@ -36,19 +40,51 @@ const { chromium } = require("playwright"),
     );
     await page.goto("http://localhost:8000/index.html");
     page.setDefaultTimeout(3000);
-    await page.screenshot({ path: "/tmp/home.png" });
-    await page.click('[data-do=page6]');
-    await page.click('.effects button');
-    assert.ok(await page.evaluate(()=>startedSounds>0));
-    await page.fill('.effects input[type=range]', '0');
-    await page.uncheck('.effects input[type=checkbox]');
+    assert.equal(await page.inputValue("#mode"), "4");
+    await page.click("main [data-do=page1]");
+    assert.equal(await page.inputValue("dialog select"), "4");
+    await page.click("dialog button:last-child");
+    await page.click("main [data-do=page1]");
+    await page.selectOption("dialog select", "2");
+    await page.click("dialog button:first-child");
+    assert.equal(await page.inputValue("#mode"), "2");
     await page.reload();
-    await page.click('[data-do=page6]');
-    await page.click('.effects button');
-    assert.equal(await page.evaluate(()=>startedSounds),0);
-    assert.equal(await page.evaluate(()=>feedback.motion),false);
-    await page.fill('.effects input[type=range]', '35');
-    await page.check('.effects input[type=checkbox]');
+    assert.equal(await page.inputValue("#mode"), "2");
+    await page.click("main [data-do=page1]");
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    await page.evaluate(() => {
+      localStorage.removeItem("mockFile");
+      localStorage.setItem(
+        "av1",
+        JSON.stringify({ ...db, mode: 3, modeChosen: true }),
+      );
+      localStorage.setItem(
+        "av-feedback",
+        JSON.stringify({ volume: 40, motion: true }),
+      );
+    });
+    await page.reload();
+    await page.waitForSelector("#mode");
+    assert.equal(await page.inputValue("#mode"), "3");
+    assert.equal(
+      await page.evaluate(
+        () => JSON.parse(localStorage.mockFile).feedback.volume,
+      ),
+      40,
+    );
+    await page.screenshot({ path: "/tmp/home.png" });
+    await page.click("[data-do=page6]");
+    await page.click(".effects button");
+    assert.ok(await page.evaluate(() => startedSounds > 0));
+    await page.fill(".effects input[type=range]", "0");
+    await page.uncheck(".effects input[type=checkbox]");
+    await page.reload();
+    await page.click("[data-do=page6]");
+    await page.click(".effects button");
+    assert.equal(await page.evaluate(() => startedSounds), 0);
+    assert.equal(await page.evaluate(() => feedback.motion), false);
+    await page.fill(".effects input[type=range]", "35");
+    await page.check(".effects input[type=checkbox]");
     for (let mode = 0; mode < 6; mode++) {
       await page.selectOption("#mode", String(mode));
       for (let i = 0; i < 7; i++) await page.evaluate((n) => render(n), i);

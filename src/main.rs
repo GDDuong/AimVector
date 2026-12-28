@@ -2,6 +2,7 @@
 #[cfg(target_os = "linux")]
 mod linux;
 mod score;
+mod storage;
 #[cfg(windows)]
 mod win {
     use std::sync::Mutex;
@@ -95,8 +96,15 @@ fn main() {
     std::env::set_var("GDK_BACKEND", "x11");
     let builder = tauri::Builder::default();
     #[cfg(windows)]
-    let builder =
-        { builder.invoke_handler(tauri::generate_handler![win::capture, win::samples, scores]) };
+    let builder = {
+        builder.invoke_handler(tauri::generate_handler![
+            win::capture,
+            win::samples,
+            storage::read_state,
+            storage::write_state,
+            scores
+        ])
+    };
     #[cfg(target_os = "linux")]
     let builder = builder
         .on_window_event(|_, e| {
@@ -110,6 +118,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             linux::capture,
             linux::samples,
+            storage::read_state,
+            storage::write_state,
             scores
         ]);
     builder

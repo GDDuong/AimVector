@@ -9,7 +9,7 @@ const modes = [
   "Valorant",
   "CS2",
   "Roblox • RIVALS",
-  "Universal FPS",
+  "General FPS",
   "Custom",
 ];
 const pages = [
@@ -40,9 +40,9 @@ const defaults = [
   [1, 100, 30, 20, 20, 15, 15],
   [1, 100, 30, 20, 20, 15, 15],
 ];
-let db = JSON.parse(localStorage.getItem("av1") || "null") || {
+let db = {
   version: 1,
-  mode: 3,
+  mode: 4,
   game: "RIVALS",
   profiles: {},
   history: [],
@@ -71,15 +71,79 @@ function load() {
     calibrated: false,
   };
 }
+let writes = Promise.resolve();
+let writable = true;
 function save() {
   db.mode = m;
-  try {
-    localStorage.setItem("av1", JSON.stringify(db));
-  } catch {
-    alert("Local storage full. Results remain in memory only.");
-  }
+  if (!writable) return;
+  const state = { db: structuredClone(db), feedback: feedback.preferences };
+  writes = writes
+    .then(() => invoke("write_state", { state }))
+    .catch((err) => {
+      alert(
+        "Could not save AimVector data. Changes are in memory only. " + err,
+      );
+    });
+  return writes;
 }
-load();
+async function initialize() {
+  try {
+    const state = await invoke("read_state");
+    const saved = state
+      ? state.db
+      : JSON.parse(localStorage.getItem("av1") || "null");
+    if (state || saved) {
+      if (
+        !saved ||
+        saved.version !== 1 ||
+        !saved.profiles ||
+        !Array.isArray(saved.history) ||
+        !Number.isInteger(saved.mode) ||
+        !modes[saved.mode]
+      )
+        throw Error("Unrecognized profile data.");
+      db = saved;
+    }
+    feedback.restore(
+      state
+        ? state.feedback
+        : JSON.parse(localStorage.getItem("av-feedback") || "null"),
+    );
+    m = db.mode;
+    load();
+    if (!state) await save();
+  } catch (error) {
+    writable = false;
+    load();
+    alert(
+      "Could not load AimVector data. Saving is disabled to protect your files. " +
+        error,
+    );
+  }
+  render(0);
+}
+function chooseMode() {
+  const dialog = $("dialog");
+  modal(
+    "Choose your aiming mode",
+    "You can change this later using the mode menu.",
+    {
+      Continue: () => {
+        m = Number(dialog.querySelector("select").value);
+        db.modeChosen = true;
+        load();
+        save();
+        render(1);
+      },
+      Cancel: () => {},
+    },
+  );
+  const picker = document.createElement("select");
+  picker.setAttribute("aria-label", "Aiming mode");
+  picker.innerHTML = options(modes, m);
+  dialog.querySelector("p").after(picker);
+  picker.focus();
+}
 function modal(title, msg, buttons) {
   let d = $("dialog");
   d.innerHTML =
@@ -142,7 +206,7 @@ function render(n = page) {
   let recent = db.history.filter((r) => r.key === key());
   if (n === 0) {
     main.innerHTML += `<section class="hero"><canvas width="650" height="400"></canvas><div class="tag"><i></i> Guided assessment</div><h1>Find your sensitivity</h1><p>Compare three settings in a blind test and see where you aim best.</p>${primary("Start assessment", "page1")} &nbsp; <small>~ 5 min</small></section>
- <div class="row space"><h2>Quick tools</h2>${button("Mouse Input Test","mouse-test","input-test")}</div><div class="grid">${card(2, "Mouse analysis", "Visualize drift and control", "page2") + card(3, "Training", "Practice individual skills", "page3") + card(4, "Converter", "Match settings across games", "page4")}</div>
+ <div class="row space"><h2>Quick tools</h2>${button("Mouse Input Test", "mouse-test", "input-test")}</div><div class="grid">${card(2, "Mouse analysis", "Visualize drift and control", "page2") + card(3, "Training", "Practice individual skills", "page3") + card(4, "Converter", "Match settings across games", "page4")}</div>
  <h2>Current profile</h2><section class="row"><div><small>Mouse DPI</small><h3>${p.dpi || "Unknown"}</h3></div><div><small>Sensitivity</small><h3>${p.sens}</h3></div><div><small>Last recommendation</small><h3>${recent.length ? fmt(recent[0].best) : "No tests yet"}</h3></div>${button("Edit profile", "page6")}</section>`;
     hero();
   }
@@ -227,7 +291,7 @@ function render(n = page) {
         .join("") ||
         "<h2>No completed assessments yet</h2>" +
           primary("Get started", "page1"));
-  if(n===6)feedback.settings(main);
+  if (n === 6) feedback.settings(main);
   if (n === 7) showReport();
   window.scrollTo(0, 0);
 }
@@ -284,6 +348,7 @@ document.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.do;
   if (!a) return;
   e.preventDefault();
+  if (a === "page1" && !db.modeChosen) return chooseMode();
   if (a.startsWith("page")) render(+a.slice(4));
   if (a === "game") {
     db.game = $("#game").value.trim() || "RIVALS";
@@ -359,4 +424,4 @@ function hero() {
   c.arc(0, 0, 10, 0, 7);
   c.fill();
 }
-render(0);
+initialize();

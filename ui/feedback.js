@@ -5,13 +5,7 @@ const feedback = (() => {
     volume: 35,
     motion: !matchMedia("(prefers-reduced-motion: reduce)").matches,
   };
-  let options = defaults;
-  try {
-    options = {
-      ...defaults,
-      ...JSON.parse(localStorage.getItem("av-feedback")),
-    };
-  } catch {}
+  let options = { ...defaults };
   function apply() {
     document.documentElement.classList.toggle("animate", options.motion);
     if (master) master.gain.value = options.volume / 100;
@@ -83,9 +77,7 @@ const feedback = (() => {
     sync();
     panel.oninput = () => {
       sync();
-      try {
-        localStorage.setItem("av-feedback", JSON.stringify(options));
-      } catch {}
+      save();
     };
     panel.querySelector("button").onclick = () => {
       unlock();
@@ -116,6 +108,13 @@ const feedback = (() => {
     play(success ? "hit" : "miss");
   }
   return {
+    restore(saved) {
+      options = { ...defaults, ...saved };
+      apply();
+    },
+    get preferences() {
+      return { ...options };
+    },
     play,
     settings,
     pulse,
