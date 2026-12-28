@@ -358,3 +358,6 @@ html:not(.animate) button {
 html:not(.animate) button:active {
   transform: none;
 }
+.find-game, dialog select {display:block;width:100%;margin:8px 0}
+#mode{max-width:260px}
+button:disabled {opacity:.45;cursor:default}

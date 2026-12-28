@@ -74,6 +74,54 @@ const { chromium } = require("playwright"),
       ),
       40,
     );
+    await page.click("[data-do=browse]");
+    await page.fill("dialog input", "mc java");
+    assert.equal(await page.inputValue("dialog select"), "6");
+    await page.click("dialog button:first-child");
+    await page.click("[data-do=page3]");
+    assert.equal(await page.locator(".card").count(), 7);
+    await page.click("[data-do=page4]");
+    await page.selectOption("#to", "6");
+    assert.equal(await page.textContent("#out em"), "100%");
+    await page.selectOption("#to", "7");
+    assert.match(await page.textContent("#out"), /calibrated/);
+    await page.evaluate(async () => {
+      if (new Set(modes).size !== 158) throw Error("Duplicate games");
+      for (let i = 0; i < modes.length; i++) {
+        m = i;
+        load();
+        render(1);
+        if (!Number.isFinite(gainFor(m, p, p.sens))) throw Error(modes[i]);
+      }
+      for (const id of [java, bedrock]) {
+        m = id;
+        load();
+        for (const skill of [5, 6]) {
+          begin("train", skill);
+          $("dialog").close();
+          await play("train", drills[skill]);
+          step(0, []);
+          step(0.1, [[0, 1, 2, 1]]);
+          if (
+            !Number.isFinite(round.tx) ||
+            round.task !== skill ||
+            round.radius <= 0
+          )
+            throw Error("Invalid drill");
+          release();
+        }
+      }
+      for (const value of [0, 50, 100, 200]) {
+        if (
+          Math.abs(sliderFor(java, null, gainFor(java, null, value)) - value) >
+          1e-6
+        )
+          throw Error("slider");
+      }
+      m = 3;
+      load();
+      render(0);
+    });
     await page.screenshot({ path: "/tmp/home.png" });
     await page.click("[data-do=page6]");
     await page.click(".effects button");

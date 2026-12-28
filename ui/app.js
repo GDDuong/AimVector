@@ -40,6 +40,7 @@ const defaults = [
   [1, 100, 30, 20, 20, 15, 15],
   [1, 100, 30, 20, 20, 15, 15],
 ];
+installGames(modes, defaults);
 let db = {
   version: 1,
   mode: 4,
@@ -123,7 +124,7 @@ async function initialize() {
   }
   render(0);
 }
-function chooseMode() {
+function chooseMode(destination = 1) {
   const dialog = $("dialog");
   modal(
     "Choose your aiming mode",
@@ -134,7 +135,7 @@ function chooseMode() {
         db.modeChosen = true;
         load();
         save();
-        render(1);
+        render(destination);
       },
       Cancel: () => {},
     },
@@ -143,7 +144,31 @@ function chooseMode() {
   picker.setAttribute("aria-label", "Aiming mode");
   picker.innerHTML = options(modes, m);
   dialog.querySelector("p").after(picker);
-  picker.focus();
+  searchPicker(picker);
+  const search = picker.previousElementSibling;
+  const status = document.createElement("p");
+  picker.after(status);
+  function refresh() {
+    const id = Number(picker.value);
+    dialog.querySelector("button").disabled = picker.disabled;
+    status.textContent = picker.disabled
+      ? "No matching games"
+      : picker.options.length +
+        " matches • " +
+        categories[id] +
+        " • " +
+        (measured(id)
+          ? "Measure cm / 360°"
+          : id === java
+            ? "Java slider 0–200%"
+            : id
+              ? "Standard rotation"
+              : "Cursor gain");
+  }
+  search.addEventListener("input", refresh);
+  picker.onchange = refresh;
+  refresh();
+  search.focus();
 }
 function modal(title, msg, buttons) {
   let d = $("dialog");
@@ -183,13 +208,15 @@ const yaw = (mode, profile) =>
   [0, 0.07, 0.022][mode] ||
   914.4 / (profile.cm * (profile.dpi || 800) * profile.sens);
 const cm360 = (mode, a, s) =>
-  mode && a.dpi ? 914.4 / (a.dpi * s * yaw(mode, a)) : 0;
+  mode && a.dpi ? 914.4 / (a.dpi * gainFor(mode, a, s)) : 0;
 const drills = [
   "Flicks",
   "Micro precision",
   "Tracking",
   "Target switching",
   "Stop control",
+  "Strafe duel",
+  "Block clutch",
 ];
 const desc = [
   "Snap to each new target",
@@ -197,6 +224,8 @@ const desc = [
   "Follow a moving target",
   "Alternate between sides",
   "Settle before clicking",
+  "Hold aim through sidesteps and jumps",
+  "Snap down to alternating grid points",
 ];
 let deviceRates = [];
 function rateLabel() {
@@ -245,7 +274,7 @@ function render(n = page) {
   $("nav").innerHTML = pages
     .map((s, i) => button(icon(i) + s, "page" + i, i === n ? "active" : ""))
     .join("");
-  main.innerHTML = `<header><h1>${pages[n] || "Assessment report"}</h1>${n === 7 ? "" : `<select aria-label="Mode" id="mode">${options(modes, m)}</select>`}</header>`;
+  main.innerHTML = `<header><h1>${pages[n] || "Assessment report"}</h1>${n === 7 ? "" : `<div class="row">${button("Find game", "browse")}<select aria-label="Mode" id="mode">${options(modes, m)}</select></div>`}</header>`;
   let recent = db.history.filter((r) => r.key === key());
   if (n === 0) {
     main.innerHTML += `<section class="hero"><canvas width="650" height="400"></canvas><div class="tag"><i></i> Guided assessment</div><h1>Find your sensitivity</h1><p>Compare three settings in a blind test and see where you aim best.</p>${primary("Start assessment", "page1")} &nbsp; <small>~ 5 min</small></section>
@@ -272,18 +301,18 @@ function render(n = page) {
        "<hr>"
      : ""
  }
- <div class="grid">${field("dpi", "Mouse DPI • 0 if unknown", p.dpi) + field("sens", m === 3 ? esc(sliderLabel(p)) : m ? "Current sensitivity" : "Current multiplier", p.sens, 0.00001, m === 3 && p.clientOnly ? 4 : 100000) + field("pad", "Mousepad width (cm)", p.pad, 1)}
- ${m ? field("fov", "Horizontal FOV (°)", p.fov, 35, 155) : ""}${m >= 3 ? field("cm", "Measured cm / 360°", p.cm, 1, 500) : ""}</div>
+ <div class="grid">${field("dpi", "Mouse DPI • 0 if unknown", p.dpi) + field("sens", m === 3 ? esc(sliderLabel(p)) : m === java ? "Java sensitivity (%)" : m ? "Current sensitivity" : "Current multiplier", p.sens, m === java ? 0 : 0.00001, m === java ? 200 : m === 3 && p.clientOnly ? 4 : 100000) + field("pad", "Mousepad width (cm)", p.pad, 1)}
+ ${m ? field("fov", "Horizontal FOV (°)", p.fov, 35, 155) : ""}${measured(m) ? field("cm", "Measured cm / 360°", p.cm, 1, 500) : ""}</div>
  ${m === 3 ? robloxFields() : ""}
  ${rateFields()}
- <p class="space">${m >= 3 ? "In-game, line up with a landmark and measure mouse travel for one full hip-fire turn. Enter that distance above. Results assume linear sensitivity. With unknown DPI, camera scale is approximate." : m ? "Use hip-fire settings and leave mouse DPI unchanged." : "The desktop test simulates cursor gain from relative mouse movement. Compare relative changes only."}</p>
- ${m >= 3 ? "<label><input type=checkbox id=calibrated " + (p.calibrated ? "checked" : "") + "> I measured this turn at the entered DPI and sensitivity</label>" : ""}
+ <p class="space">${m === java ? "Use the Java sensitivity percent (0–200). Normal is 100%. Enter horizontal FOV. A 70° vertical FOV is about 102.45° at 16:9." : measured(m) ? "In-game, line up with a landmark and measure mouse travel for one full hip-fire turn. Enter that distance above. Results assume linear sensitivity. With unknown DPI, camera scale is approximate." : m ? "Use hip-fire settings and leave mouse DPI unchanged." : "The desktop test simulates cursor gain from relative mouse movement. Compare relative changes only."}</p>
+ ${measured(m) ? "<label><input type=checkbox id=calibrated " + (p.calibrated ? "checked" : "") + "> I measured this turn at the entered DPI and sensitivity</label>" : ""}
  ${m === 5 ? '<h2>Scoring weights</h2><div class="grid">' + p.weights.map((v, i) => field("w" + i, ["Accuracy", "Speed", "Tracking", "Stopping", "Consistency"][i], v, 0, 100)).join("") + "</div>" : ""}
  <div class="actions">${primary(n === 1 ? "Begin movement test" : "Save profile", n === 1 ? "start" : "save") + button("Measure DPI", "dpi")}</div></section></form>`;
     detectRate();
     $("form").oninput = (e) => {
       if (
-        m >= 3 &&
+        measured(m) &&
         ["sens", "clientSens", "clientOnly", "dpi", "cm", "fov"].includes(
           e.target.id,
         )
@@ -312,11 +341,12 @@ function render(n = page) {
       primary("Start analysis", "analysis") +
       "</div></section>";
   if (n === 3)
-    main.innerHTML =
-      "<header><h1>Training</h1><small>" +
+    main.innerHTML +=
+      "<p>" +
       esc(modes[m]) +
-      ' • 60s per drill</small></header><div class="grid">' +
+      ' • 60s per drill</p><div class="grid space">' +
       drills
+        .slice(0, minecraft() ? 7 : 5)
         .map((d, i) =>
           card(3, !m && i === 2 ? "Drag and follow" : d, desc[i], "train" + i),
         )
@@ -326,13 +356,15 @@ function render(n = page) {
     main.innerHTML +=
       '<section><div class="tag">Match physical rotation</div><h2>Hip-fire converter</h2><div class="grid">' +
       field("vd", "Source DPI", p.dpi || 800, 1) +
-      field("vs", "Sensitivity", m ? p.sens : 1, 0.00001) +
+      field("vs", "Sensitivity (Java uses %)", m ? p.sens : 1, 0) +
       field("td", "Target DPI", p.dpi || 800, 1) +
       '</div><div class="grid space"><label>From<select id="from">' +
       options(modes, m || 2) +
       '</select></label><label>To<select id="to">' +
       options(modes, m === 1 ? 2 : 1) +
       '</select></label></div><div id="out" class="space"></div></section>';
+    searchPicker($("#from"));
+    searchPicker($("#to"));
     main.oninput = convert;
     convert();
   } else main.oninput = null;
@@ -380,14 +412,31 @@ function convert() {
       "Save the Roblox client and experience sensitivities in Settings and measure a full turn.";
     return;
   }
-  if (![x, y, s].every((v) => Number.isFinite(v) && v > 0)) {
+  if ($("#from").disabled || $("#to").disabled) {
+    $("#out").textContent = "No matching games";
+    return;
+  }
+  if (a === java && (s < 0 || s > 200)) {
+    $("#out").textContent = "Enter the Java slider percentage from 0 to 200.";
+    return;
+  }
+  if (
+    !$("#vs").value ||
+    ![x, y].every((v) => Number.isFinite(v) && v > 0) ||
+    (!s && a !== java) ||
+    s < 0
+  ) {
     $("#out").textContent = "Enter positive values.";
     return;
   }
   const result =
-    a && b && (a < 3 || A?.calibrated) && (b < 3 || B?.calibrated)
-      ? (x * s * yaw(a, A)) / (y * yaw(b, B))
+    a && b && (!measured(a) || A?.calibrated) && (!measured(b) || B?.calibrated)
+      ? sliderFor(b, B, (x * gainFor(a, A, s)) / y)
       : 0;
+  if (b === java && (result < -1e-7 || result > 200.0000001)) {
+    $("#out").textContent = "Outside the Java slider range. Adjust target DPI.";
+    return;
+  }
   if (
     (a === 3 && A?.clientOnly && s > 4) ||
     (b === 3 && B?.clientOnly && result > 4)
@@ -399,16 +448,17 @@ function convert() {
   $("#out").innerHTML =
     !a || !b
       ? "Desktop gain has no rotation equivalent."
-      : (a >= 3 && (!A?.dpi || !A.calibrated)) ||
-          (b >= 3 && (!B?.dpi || !B.calibrated))
+      : (measured(a) && (!A?.dpi || !A.calibrated)) ||
+          (measured(b) && (!B?.dpi || !B.calibrated))
         ? "Save a calibrated profile with DPI for each selected game."
-        : x > 0 && y > 0 && s > 0
+        : x > 0 && y > 0 && s >= 0
           ? "<em>" +
             fmt(result, 6) +
+            (b === java ? "%" : "") +
             "</em>" +
-            fmt(914.4 / (x * s * yaw(a, A)), 2) +
+            fmt(914.4 / (x * gainFor(a, A, s)), 2) +
             " cm / 360° • " +
-            (a >= 3 || b >= 3
+            (measured(a) || measured(b)
               ? "Estimated from saved calibration" +
                 (roblox
                   ? " • " +
@@ -419,7 +469,9 @@ function convert() {
                       ? ""
                       : " • Keep Roblox at " + profile.clientSens)
                   : "")
-              : "Standard yaw values")
+              : a === java || b === java
+                ? "Java sensitivity in percent • nearest slider setting may differ"
+                : "Standard yaw values")
           : "Enter positive values.";
 }
 function update() {
@@ -440,7 +492,7 @@ function update() {
   }
   db.polling = +$("#polling").value || null;
   p.weights = weights;
-  if (m >= 3) p.calibrated = $("#calibrated").checked;
+  if (measured(m)) p.calibrated = $("#calibrated").checked;
   for (let k of ["dpi", "sens", "pad", "cm", "fov"])
     if ($("#" + k)) p[k] = +$("#" + k).value;
   save();
@@ -459,6 +511,7 @@ document.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.do;
   if (!a) return;
   e.preventDefault();
+  if (a === "browse") return chooseMode(page);
   if (a === "page1" && !db.modeChosen) return chooseMode();
   if (a.startsWith("page")) render(+a.slice(4));
   if (a === "rescan") detectRate();
@@ -471,7 +524,7 @@ document.onclick = (e) => {
   if (a === "save" && update()) render(0);
   if (a === "dpi" && update()) begin("dpi");
   if (a === "start" && update()) {
-    if (m >= 3 && !p.calibrated)
+    if (measured(m) && !p.calibrated)
       modal(
         "Uncalibrated camera",
         "The 35 cm example may differ from your game. Enter a measured turn for a closer match, or continue for a relative comparison.",
@@ -500,9 +553,11 @@ document.onclick = (e) => {
   if (a === "adopt") {
     Object.assign(p, report.a, {
       sens: report.best,
-      cm: (report.a.cm * report.a.sens) / report.best,
+      cm: measured(m)
+        ? (report.a.cm * report.a.sens) / report.best
+        : report.a.cm,
     });
-    if (m >= 3 && report.best !== report.a.sens) p.calibrated = false;
+    if (measured(m) && report.best !== report.a.sens) p.calibrated = false;
     save();
     render(0);
   }

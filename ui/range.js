@@ -70,6 +70,20 @@ function begin(type, skill = 0, center = p.sens) {
   let candidates = [center * 0.8, center, center * 1.25].map((v) =>
     Math.abs(v - p.sens) < 1e-9 ? p.sens : v,
   );
+  if (m === java) {
+    const gain = gainFor(java, p, center);
+    candidates = [
+      ...new Set(
+        [0.8, 1, 1.25].map((k) =>
+          k === 1
+            ? center
+            : clamp(Math.round(sliderFor(java, p, gain * k)), 0, 200),
+        ),
+      ),
+    ];
+    if (candidates.length < 3) candidates.push(center < 100 ? 12 : 155);
+    candidates = [...new Set(candidates)];
+  }
   if (m === 3 && p.clientOnly)
     candidates = [...new Set(candidates.map((x) => Math.min(x, 4)))];
   if (!candidates.some((v) => Math.abs(v - p.sens) < 1e-9))
@@ -109,6 +123,12 @@ function prepare(kind) {
         ? "Place your mouse beside a ruler. Press Start, wait for GO, move exactly 10 cm right, then left-click without lifting."
         : "Click mint circles quickly and accurately. For tracking, hold the left button while following the moving ring." +
           (!m ? " Start dragging inside the ring." : "");
+  if (kind === "train" && s.skill === 5)
+    msg =
+      "Hold left click while following a jumping target through quick strafe reversals.";
+  if (kind === "train" && s.skill === 6)
+    msg =
+      "Click the upper marker, then flick down to the highlighted square. Repeat across the grid.";
   modal(
     title,
     msg +
@@ -351,6 +371,16 @@ function spawn(r, t) {
     return;
   }
   let scale = m ? 1 : H / 58;
+  if (r.task === 6) {
+    r.radius = 1.75;
+    r.tx = (n % 2 ? 1 : -1) * (4 + (n % 3) * 4);
+    r.ty = n % 2 ? -4 : 12;
+    return;
+  }
+  if (r.task === 5) {
+    r.radius = 2.25;
+    return;
+  }
   r.radius = scale * [1.65, 0.75, 2.6, 1.9, 1.25][r.task];
   r.tx =
     scale *
@@ -393,12 +423,18 @@ function step(t, events) {
       spawn(r, t);
     }
   }
-  let tracking = r.task === 2;
+  let tracking = r.task === 2 || r.task === 5;
   if (tracking && m) r.down = !!r.held;
   if (tracking) {
     let k = t - (seg * r.duration) / 5 + r.seed;
     r.tx = Math.sin(k * 1.75) * (m ? 15 : H * 0.26);
     r.ty = Math.sin(k * 2.6) * (m ? 6 : H * 0.11);
+    if (r.task === 5) {
+      r.tx =
+        ((16 * 2) / Math.PI) * Math.asin(Math.sin(k * 2.7)) +
+        3 * Math.sin(k * 5.4);
+      r.ty = 3 - 7 * Math.max(0, Math.sin(k * 4.8));
+    }
     r.track += dt;
   }
   let gain =
@@ -407,7 +443,7 @@ function step(t, events) {
       : r.kind === "analysis"
         ? (800 / (p.dpi || 800)) * 0.55
         : m
-          ? yaw(m, p) * r.sens
+          ? gainFor(m, p, r.sens)
           : r.sens;
   for (let [, dx, dy, flags] of events) {
     r.x += dx * gain;
@@ -422,7 +458,10 @@ function step(t, events) {
     let cursor = !m || r.kind === "analysis";
     r.x = clamp(r.x, cursor ? -W / 2 : -65, cursor ? W / 2 : 65);
     r.y = clamp(r.y, cursor ? -H / 2 : -50, cursor ? H / 2 : 50);
-    let inside = dist(r.tx - r.x, r.ty - r.y) <= r.radius;
+    let inside =
+      r.task === 6
+        ? Math.max(Math.abs(r.tx - r.x), Math.abs(r.ty - r.y)) <= r.radius
+        : dist(r.tx - r.x, r.ty - r.y) <= r.radius;
     if (!inside) r.entered = null;
     else r.entered ??= t;
     if (flags & 1) r.down = !!m || inside;
@@ -555,7 +594,14 @@ function paint(r) {
     let tx = clamp(x, -W / 2 + 34, W / 2 - 34),
       ty = clamp(y, -H / 2 + 65, H / 2 - 50);
     if (tx !== x || ty !== y) text("◆", tx, ty);
-    else {
+    else if (r.task === 6) {
+      c.fillStyle = "#62f6d333";
+      c.fillRect(x - a, y - a, 2 * a, 2 * a);
+      c.strokeStyle = "#62f6d3";
+      c.lineWidth = 2;
+      c.strokeRect(x - a, y - a, 2 * a, 2 * a);
+      circle(x, y, 3, "#62f6d3", true);
+    } else {
       circle(x, y, a, "#52f5cd44", true);
       circle(x, y, a, "#62f6d3");
       circle(x, y, 3, "#62f6d3", true);
@@ -579,7 +625,7 @@ function paint(r) {
     text(
       analysis
         ? "Trace the line and click"
-        : r.task === 2
+        : r.task === 2 || r.task === 5
           ? m
             ? "Hold left click and keep the ring over the center crosshair"
             : "Grab the ring and drag with it"
@@ -724,7 +770,7 @@ async function finish(r) {
   if (r.kind === "train")
     return modal(
       "Drill complete",
-      r.task === 2
+      r.task === 2 || r.task === 5
         ? "On target " + pct(row.metrics[2])
         : r.hit +
             " hits • " +
@@ -861,17 +907,17 @@ function drawMotion(a) {
 function showReport() {
   let { a, rows, best, base, conf, low, high, motion, heat } = report,
     top = rows[0],
-    cm = m >= 3 && !a.calibrated ? 0 : cm360(m, a, best);
+    cm = measured(m) && !a.calibrated ? 0 : cm360(m, a, best);
   let previous = db.history.find(
     (x) => x.key === key() && x.date < report.date,
   );
-  main.innerHTML += `<section><div class="tag">${esc(m === 3 ? db.game : modes[m])} • ${conf} confidence ${m >= 3 && !a.calibrated ? "• Uncalibrated estimate" : ""}</div><h2>${conf === "Low" ? "Keep your current setting" : "Recommended sensitivity"}</h2>
+  main.innerHTML += `<section><div class="tag">${esc(m === 3 ? db.game : modes[m])} • ${conf} confidence ${measured(m) && !a.calibrated ? "• Uncalibrated estimate" : ""}</div><h2>${conf === "Low" ? "Keep your current setting" : "Recommended sensitivity"}</h2>
  <em>${fmt(best, 6)}</em><p>${conf === "Low" ? "No clear winner. Retest the range " + fmt(low) + " – " + fmt(high) + "." : "Your starting value was " + fmt(a.sens) + ". The leading setting passed verification."}</p>
  <p class="space">At ${fmt(top.sens)}, accuracy changed by ${fmt((top.accuracy - base.accuracy) * 100, 1)} percentage points and speed by ${fmt(top.speed - base.speed, 2)} hits/s compared with baseline. ${top.over > top.under ? "Overshoots were more common. Practice stopping on the target." : top.under > top.over ? "Short clicks were more common. Practice reaching the center before firing." : ""}</p>
  ${previous ? "<p>Previous recommendation • " + fmt(previous.best) + " at " + previous.a.dpi + " DPI</p>" : ""}
  <div class="actions">${primary("Copy sensitivity", "copy") + button("How to apply", "apply") + button("Save as profile", "adopt") + button("Retest", "page1") + button("Explore around " + fmt(top.sens), "extend")}</div></section>
  <p class="space">Polling rate • ${esc(a.rate || "Not recorded")}</p>
- <div class="grid space">${stat("Effective DPI", m && a.dpi ? fmt(best * a.dpi, 2) : "—") + stat("cm / 360°", cm ? fmt(cm, 2) : "—") + stat("Tracking at leading setting", pct(top.track))}</div>
+ <div class="grid space">${stat("Effective DPI", m && m !== java && a.dpi ? fmt(best * a.dpi, 2) : "—") + stat("cm / 360°", cm ? fmt(cm, 2) : "—") + stat("Tracking at leading setting", pct(top.track))}</div>
  ${cm / 2 > a.pad ? "<p>One 180° turn exceeds your mousepad width.</p>" : ""}`;
   let c = chart("Accuracy & speed by sensitivity", "plot"),
     sorted = rows.slice().sort((a, b) => a.sens - b.sens);
@@ -919,6 +965,19 @@ function showReport() {
   drawMotion(motion);
 }
 function applyText() {
+  if (m === java)
+    return (
+      "Minecraft Java Edition → Options → Controls → Mouse Settings. Set sensitivity near " +
+      fmt(report.best) +
+      "% and verify your turn distance."
+    );
+  if (m >= bedrock)
+    return (
+      modes[m] +
+      " • Try " +
+      fmt(report.best) +
+      " on the same sensitivity slider you calibrated. Verify the turn distance and keep your DPI fixed."
+    );
   let v = fmt(report.best, 6);
   return (
     [
