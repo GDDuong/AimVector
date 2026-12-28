@@ -2,7 +2,7 @@
 
 **Which mouse sensitivity actually works for you?** Try three settings without seeing the numbers, then compare your accuracy, speed and control. AimVector runs offline on Windows and Linux using Rust and Tauri.
 
-[Download for Windows x64](https://github.com/GDDuong/AimVector/releases/download/v0.2-BETA/AimVector-v0.2-BETA-Windows-x64.zip) · [Download for Linux x64](https://github.com/GDDuong/AimVector/releases/download/v0.2-BETA/AimVector-v0.2-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
+[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/0e5bb8362528a68fb4ac62d6405f6a9865169b62/v0.2-BETA/AimVector-v0.2-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/0e5bb8362528a68fb4ac62d6405f6a9865169b62/v0.2-BETA/AimVector-v0.2-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
 
 ## First run
 
