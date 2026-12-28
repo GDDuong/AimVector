@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.4-BETA
+
+**Yes, you can train for Minecraft. The ground is a target now.**
+
+### Find your game
+
+- Search 152 new profiles by title or category with **Find game**, in the first assessment picker or on either side of the converter. Try “mc”, “battle royale” or “arena”.
+- Save different sensitivity, DPI, FOV, calibration and reports for each game. The six original mode slots retain their IDs. General FPS stays the default.
+- Seven categories give different weights to accuracy, speed, tracking, stopping and consistency.
+
+### Minecraft
+
+- **Java Edition** uses the 0–200% sensitivity scale. Trial settings account for its nonlinear rotation curve. The converter flags out-of-range results.
+- **Bedrock Edition** has a separate measured-turn profile. Use your own hip-fire turn distance.
+- **Strafe duel** adds reversals and jumps to tracking practice. **Block clutch** alternates upper markers and downward flicks to square targets. Both are 60-second practice drills for either edition, separate from the scored assessment.
+
+### Before you play
+
+The other new profiles estimate changes using your measured turn distance. They do not read game files. Verify results in-game, especially with acceleration, zoom or nonlinear sliders. Physical game and hardware validation is still pending.
+
+Extract into a new folder and keep your existing app data. Windows requires WebView2 and the included DLL. The Linux build targets Debian 13 with GTK 3, WebKitGTK 4.1 and X11 or XWayland. Both packages are unsigned.
+
 ## v0.3-BETA
 
 **Two sliders walk into a Roblox game**

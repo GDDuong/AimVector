@@ -23,3 +23,7 @@ Roblox documents [client camera sensitivity](https://create.roblox.com/docs/refe
 ## Polling rate
 
 [Microsoft's device metadata](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-rid_device_info_mouse) describes dwSampleRate as data points per second and cautions that some mice do not support it. A positive value can be stale or differ from the active USB rate. The app queries device metadata only, without saving device IDs. X11 events, cursor sampling and WebView frame timing cannot reliably establish a hardware polling rate. Use the manual field when necessary. A [separate hardware test](validation.md) is needed to measure delivered reports.
+
+## Minecraft Java Edition
+
+With sensitivity expressed as a percentage p, the standard unmodified Java model uses `1.2 × (0.2 + 0.003 × p)³` degrees per count. At 100%, this gives 0.15 degrees per count and 7.62 cm/360 at 800 DPI. Zero percent still rotates. The converter takes the cube root for the reverse direction. Use the nearest available slider setting and recheck your turn. Cinematic camera, zoom and mods may change the result. Bedrock uses a separate measured profile.

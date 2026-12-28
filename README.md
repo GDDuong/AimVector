@@ -1,8 +1,8 @@
-# AimVector v0.3-BETA
+# AimVector v0.4-BETA
 
 **Which mouse sensitivity actually works for you?** Try three settings without seeing the numbers, then compare your accuracy, speed and control. AimVector runs offline on Windows and Linux using Rust and Tauri.
 
-[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/53819fb1ee6940250ee4ed72692e1070cf5773ed/v0.3-BETA/AimVector-v0.3-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/53819fb1ee6940250ee4ed72692e1070cf5773ed/v0.3-BETA/AimVector-v0.3-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
+[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/ef79573927361a714f0e1e38c8be1632c5225622/v0.4-BETA/AimVector-v0.4-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/ef79573927361a714f0e1e38c8be1632c5225622/v0.4-BETA/AimVector-v0.4-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
 
 ## How AimVector was built
 
@@ -20,10 +20,20 @@ AimVector compares settings **inside the app**. Whether a recommendation improve
 
 The first block shuffles the settings. The second reverses that order, so each setting has the same average position. That repeats one setting in the middle. The final verification pair is randomized separately.
 
+## Find your game
+
+**v0.4-BETA adds [152 game and trainer profiles](docs/games.md)**. Click **Find game**, search by title or category and confirm your selection. Each profile keeps independent settings and history. Most new profiles need a measured turn before conversion. The examples are editable starting values.
+
+### Minecraft aiming
+
+Search for **mc** and pick **Java Edition** or **Bedrock Edition**. Open **Training** and try **Strafe duel** for jumping opponents or **Block clutch** for quick downward flicks to square targets. These original aim drills train mouse control without simulating combat damage or block placement.
+
+Java uses sensitivity percent from 0 to 200. Normal is 100%. Enter horizontal FOV, around 102.45° for 70° vertical at 16:9. Bedrock uses measured cm/360. [See conversion assumptions](docs/conversions.md).
+
 ## First run
 
 1. Open **Home → Mouse Input Test**. Move the dot, hold left click and release it. Press Esc to return.
-2. Click **Start assessment**. Keep **General FPS** or pick Roblox RIVALS, Valorant, CS2, General Desktop or Custom. Enter your current settings in **Sensitivity Finder**.
+2. Click **Start assessment**. Keep **General FPS** or search for your game. Enter your current settings in **Sensitivity Finder**.
 3. Allow about five minutes for movement analysis, six blind rounds and verification. Try to be both fast and accurate. The test includes tracking, so remember to hold left click.
 4. Read the report before changing anything. If the scores are close, keeping your current sensitivity is a perfectly good result. Your mouse is allowed to win the argument.
 
@@ -36,7 +46,7 @@ Use **Training** for a single drill or **History** to compare earlier sessions. 
 *Tracking in v0.2-BETA with simulated mouse input. Hold left click and keep the moving ring over the center crosshair.*
 
 <details>
-<summary>See all five training drills</summary>
+<summary>See the five core training drills</summary>
 
 ![Training menu showing flicks, micro precision, tracking, target switching and stop control](docs/media/training.png)
 
@@ -55,11 +65,11 @@ Open Settings to adjust the sound effects volume, preview a hit or disable anima
 
 ## Linux x64
 
-Extract the tar.gz and run ./AimVector-v0.3-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
+Extract the tar.gz and run ./AimVector-v0.4-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
 
 ## Windows x64
 
-Extract the ZIP and launch AimVector-v0.3-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
+Extract the ZIP and launch AimVector-v0.4-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
 
 ### Mouse input check
 
@@ -92,7 +102,7 @@ The window requests unadjusted mouse deltas first, then standard pointer lock. I
 
 ## Limitations
 
-The default General FPS values are examples. The converter assumes constant yaw per sensitivity unit, with 0.07 degrees per count at sensitivity 1 for Valorant and 0.022 for CS2. Other games use the saved calibration. The range uses a perspective-projected grid and angular targets. Desktop mode simulates gain in app pixels per input count. It cannot predict the exact Windows slider setting.
+The default General FPS values are examples. The converter assumes constant yaw per sensitivity unit, with 0.07 degrees per count at sensitivity 1 for Valorant and 0.022 for CS2. Minecraft Java uses a cubic curve. Other games use the saved calibration. The range uses a perspective-projected grid and angular targets. Desktop mode simulates gain in app pixels per input count. It cannot predict the exact Windows slider setting.
 
 Scores are relative to a session. Confidence is a heuristic based on repeatability, margin and verification. A close or conflicting result keeps the baseline. Movement bias is measured at the midpoint of traces and cannot identify grip angle. Mouse input is collected during drills only. Saved reports include reduced paths and heatmaps. No settings are changed outside AimVector.
 
