@@ -304,12 +304,23 @@ function render(n = page) {
  <div class="grid">${field("dpi", "Mouse DPI • 0 if unknown", p.dpi) + field("sens", m === 3 ? esc(sliderLabel(p)) : m === java ? "Java sensitivity (%)" : m ? "Current sensitivity" : "Current multiplier", p.sens, m === java ? 0 : 0.00001, m === java ? 200 : m === 3 && p.clientOnly ? 4 : 100000) + field("pad", "Mousepad width (cm)", p.pad, 1)}
  ${m ? field("fov", "Horizontal FOV (°)", p.fov, 35, 155) : ""}${measured(m) ? field("cm", "Measured cm / 360°", p.cm, 1, 500) : ""}</div>
  ${m === 3 ? robloxFields() : ""}
+ ${n === 1 ? '<label>Compare against one sensitivity (optional)<input type="number" step="any" id="challenger" placeholder="Leave blank for automatic search"></label>' : ""}
  ${rateFields()}
  <p class="space">${m === java ? "Use the Java sensitivity percent (0–200). Normal is 100%. Enter horizontal FOV. A 70° vertical FOV is about 102.45° at 16:9." : measured(m) ? "In-game, line up with a landmark and measure mouse travel for one full hip-fire turn. Enter that distance above. Results assume linear sensitivity. With unknown DPI, camera scale is approximate." : m ? "Use hip-fire settings and leave mouse DPI unchanged." : "The desktop test simulates cursor gain from relative mouse movement. Compare relative changes only."}</p>
  ${measured(m) ? "<label><input type=checkbox id=calibrated " + (p.calibrated ? "checked" : "") + "> I measured this turn at the entered DPI and sensitivity</label>" : ""}
  ${m === 5 ? '<h2>Scoring weights</h2><div class="grid">' + p.weights.map((v, i) => field("w" + i, ["Accuracy", "Speed", "Tracking", "Stopping", "Consistency"][i], v, 0, 100)).join("") + "</div>" : ""}
  <div class="actions">${primary(n === 1 ? "Begin movement test" : "Save profile", n === 1 ? "start" : "save") + button("Measure DPI", "dpi")}</div></section></form>`;
     detectRate();
+    function syncComparison() {
+      if (!$("#challenger")) return;
+      for (const prop of ["min", "max"])
+        $("#challenger")[prop] = $("#sens")[prop];
+      if ($("#roundCount"))
+        $("#roundCount").textContent = $("#challenger").value
+          ? "4"
+          : "Usually 6";
+    }
+    syncComparison();
     $("form").oninput = (e) => {
       if (
         measured(m) &&
@@ -328,11 +339,12 @@ function render(n = page) {
           clientOnly: only,
         });
       }
+      syncComparison();
     };
     if (n === 1)
       main.insertAdjacentHTML(
         "beforeend",
-        "<h2>Up next</h2><p>45s movement analysis &nbsp; → &nbsp; 6 × 30s blind rounds &nbsp; → &nbsp; 45s verification</p>",
+        "<h2>Up next</h2><p>45s movement analysis &nbsp; → &nbsp; <span id=roundCount>Usually 6</span> × 30s blind rounds &nbsp; → &nbsp; 45s verification</p>",
       );
   }
   if (n === 2)
@@ -524,13 +536,16 @@ document.onclick = (e) => {
   if (a === "save" && update()) render(0);
   if (a === "dpi" && update()) begin("dpi");
   if (a === "start" && update()) {
+    const value = $("#challenger").value;
+    const start = () =>
+      begin("full", 0, p.sens, 1.25, value === "" ? null : +value);
     if (measured(m) && !p.calibrated)
       modal(
         "Uncalibrated camera",
         "The 35 cm example may differ from your game. Enter a measured turn for a closer match, or continue for a relative comparison.",
-        { "Edit setup": () => {}, "Continue estimate": () => begin("full") },
+        { "Edit setup": () => {}, "Continue estimate": start },
       );
-    else begin("full");
+    else start();
   }
   if (a === "mouse-test") begin("input");
   if (a === "analysis") begin("analysis");
@@ -540,8 +555,19 @@ document.onclick = (e) => {
     render(7);
   }
   if (a === "extend") {
-    Object.assign(p, report.a);
-    begin("full", 0, report.rows[0].sens);
+    if (setupFor(report.a) !== setupFor({ ...p, rate: rateLabel() }))
+      return alert("Your profile has changed. Start a new assessment first.");
+    begin(
+      "full",
+      0,
+      report.rows[0].sens,
+      (report.factor ?? 1.25) > 1.1 ? 1.1 : 1.05,
+    );
+  }
+  if (a.startsWith("feedback-")) {
+    report.feedback = a === "feedback-Clear" ? null : a.slice(9);
+    save();
+    render(7);
   }
   if (a === "copy" && !navigator.clipboard)
     return alert("Copy manually: " + fmt(report.best, 6));

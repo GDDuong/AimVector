@@ -65,29 +65,32 @@ if (!linux) {
       ]);
     });
 }
-function begin(type, skill = 0, center = p.sens) {
+function begin(
+  type,
+  skill = 0,
+  center = p.sens,
+  factor = 1.25,
+  challenger = null,
+) {
   if (!invoke) return alert("Open the desktop application to start.");
-  let candidates = [center * 0.8, center, center * 1.25].map((v) =>
-    Math.abs(v - p.sens) < 1e-9 ? p.sens : v,
-  );
-  if (m === java) {
-    const gain = gainFor(java, p, center);
-    candidates = [
-      ...new Set(
-        [0.8, 1, 1.25].map((k) =>
-          k === 1
-            ? center
-            : clamp(Math.round(sliderFor(java, p, gain * k)), 0, 200),
-        ),
-      ),
-    ];
-    if (candidates.length < 3) candidates.push(center < 100 ? 12 : 155);
-    candidates = [...new Set(candidates)];
-  }
-  if (m === 3 && p.clientOnly)
-    candidates = [...new Set(candidates.map((x) => Math.min(x, 4)))];
-  if (!candidates.some((v) => Math.abs(v - p.sens) < 1e-9))
-    candidates.push(p.sens);
+  const max = m === java ? 200 : m === 3 && p.clientOnly ? 4 : 100000;
+  const values =
+    challenger === null
+      ? [1 / factor, 1, factor].map((k) => {
+          const v =
+            k === 1
+              ? center
+              : m === java
+                ? Math.round(sliderFor(java, p, gainFor(java, p, center) * k))
+                : center * k;
+          return Math.abs(v - p.sens) < 1e-9
+            ? p.sens
+            : clamp(v, m === java ? 0 : 0.00001, max);
+        })
+      : [challenger];
+  const candidates = [...new Set([...values, p.sens])];
+  if (type === "full" && candidates.length < 2)
+    return alert("Choose a different sensitivity to compare.");
   let order = candidates.slice();
   for (let i = order.length - 1; i; i--) {
     let j = Math.floor(Math.random() * (i + 1));
@@ -97,6 +100,7 @@ function begin(type, skill = 0, center = p.sens) {
     type,
     skill,
     candidates,
+    factor,
     order: order.concat(order.slice().reverse()),
     runs: [],
     verify: [],
@@ -262,6 +266,7 @@ async function play(kind, title) {
   try {
     await acquire(id);
     if (id !== token) return;
+    round.input = inputMode;
     if (kind !== "dpi" && session.checkedMode !== inputMode)
       round.check = { x: 0, y: 0, down: false, clicks: 0, travel: 0, since: 0 };
     started = performance.now() + 2000;
@@ -661,6 +666,7 @@ function summarize(r) {
   let mean = avg(r.times),
     sd = Math.sqrt(avg(r.times.map((v) => (v - mean) ** 2)));
   return {
+    input: r.input,
     sens: r.sens,
     hit: r.hit,
     shots: r.shots,
@@ -829,36 +835,40 @@ async function finish(r) {
   save();
   render(7);
 }
+function setupFor(a) {
+  return JSON.stringify([
+    key(),
+    a.sens,
+    a.dpi,
+    a.fov,
+    a.cm,
+    !!a.calibrated,
+    a.clientOnly,
+    a.clientSens,
+    a.weights,
+    a.rate,
+  ]);
+}
 function decide(s, checks) {
-  let [top, second] = s.rows,
-    k = s.pair.indexOf(top.sens);
-  let gap = top.score - second.score,
-    consistent = top.parts.every((x, i) =>
-      s.rows.every((a) => x >= a.parts[i]),
-    ),
-    verified = checks[k] > checks[1 - k] + 1;
-  let conf =
-    !verified || gap < 1.5
-      ? "Low"
-      : consistent && gap >= 4
-        ? "High"
-        : "Moderate";
-  let tied =
-    conf === "Low"
-      ? [top.sens, second.sens, ...(!verified ? [s.base.sens] : [])]
-      : [top.sens];
+  const a = { ...p, rate: rateLabel() };
+  const result = recommendation(s, checks, db.history, setupFor(a), (v) =>
+    m ? gainFor(m, a, v) : v,
+  );
+  const tied =
+    result.conf === "Low"
+      ? [s.rows[0].sens, s.rows[1].sens, s.base.sens]
+      : [result.best];
   return {
-    a: { ...p, rate: rateLabel() },
+    a,
+    ...result,
+    factor: s.factor,
     key: key(),
     date: Date.now(),
-    conf,
     low: Math.min(...tied),
     high: Math.max(...tied),
-    best: conf === "Low" ? s.base.sens : top.sens,
     rows: s.rows,
     motion: s.motion,
     heat: s.heat,
-    verified,
     base: s.base,
   };
 }
@@ -904,6 +914,15 @@ function drawMotion(a) {
     " • smoothness " +
     pct(a.smooth);
 }
+function showEvidence({ evidence: e, feedback }) {
+  if (!e) return "";
+  return `<section class="space"><h3>Why this result?</h3><p>${esc(e.reason)}</p>
+  <p>Lead over runner-up • ${fmt(e.margin, 2)} points</p>
+  <p>Against ${fmt(e.opponent, 6)} • Blind rounds ${e.repeats.map((x) => fmt(x, 2)).join(" / ")} • Verification ${fmt(e.verification, 2)} points</p>
+  <p>${e.support} of ${e.total} matching sessions support the leader or a nearby setting. Confidence is an estimate.</p>
+  <h3>How did it feel ${m ? "in game" : "on your desktop"}?</h3><p>${feedback ? "Saved locally • " + esc(feedback) : "Optional personal note. This won’t affect scoring."}</p>
+  <div class="actions">${["Better", "Same", "Worse", "Clear"].map((x) => button(x, "feedback-" + x)).join("")}</div></section>`;
+}
 function showReport() {
   let { a, rows, best, base, conf, low, high, motion, heat } = report,
     top = rows[0],
@@ -915,7 +934,8 @@ function showReport() {
  <em>${fmt(best, 6)}</em><p>${conf === "Low" ? "No clear winner. Retest the range " + fmt(low) + " – " + fmt(high) + "." : "Your starting value was " + fmt(a.sens) + ". The leading setting passed verification."}</p>
  <p class="space">At ${fmt(top.sens)}, accuracy changed by ${fmt((top.accuracy - base.accuracy) * 100, 1)} percentage points and speed by ${fmt(top.speed - base.speed, 2)} hits/s compared with baseline. ${top.over > top.under ? "Overshoots were more common. Practice stopping on the target." : top.under > top.over ? "Short clicks were more common. Practice reaching the center before firing." : ""}</p>
  ${previous ? "<p>Previous recommendation • " + fmt(previous.best) + " at " + previous.a.dpi + " DPI</p>" : ""}
- <div class="actions">${primary("Copy sensitivity", "copy") + button("How to apply", "apply") + button("Save as profile", "adopt") + button("Retest", "page1") + button("Explore around " + fmt(top.sens), "extend")}</div></section>
+ <div class="actions">${primary("Copy sensitivity", "copy") + button("How to apply", "apply") + button("Save as profile", "adopt") + button("Retest", "page1") + button("Narrow search around " + fmt(top.sens), "extend")}</div></section>
+ ${showEvidence(report)}
  <p class="space">Polling rate • ${esc(a.rate || "Not recorded")}</p>
  <div class="grid space">${stat("Effective DPI", m && m !== java && a.dpi ? fmt(best * a.dpi, 2) : "—") + stat("cm / 360°", cm ? fmt(cm, 2) : "—") + stat("Tracking at leading setting", pct(top.track))}</div>
  ${cm / 2 > a.pad ? "<p>One 180° turn exceeds your mousepad width.</p>" : ""}`;

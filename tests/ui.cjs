@@ -163,7 +163,10 @@ const { chromium } = require("playwright"),
     await page.click("[data-do=page1]");
     assert.equal(await page.inputValue("#polling"), "8000");
     assert.equal(await page.inputValue("#clientSens"), "0.5");
+    await page.fill("#challenger", "0.877");
+    assert.equal(await page.textContent("#roundCount"), "4");
     await page.click("[data-do=start]");
+    assert.equal(await page.evaluate(() => session.order.length), 4);
     await page.click("dialog button:first-child");
     await page.waitForTimeout(100);
     await page.keyboard.press("Escape");
@@ -199,6 +202,23 @@ const { chromium } = require("playwright"),
     await page.reload();
     await page.click("[data-do=page5]");
     await page.click("[data-do=report0]");
+    assert.equal(await page.locator(".plot").count(), 3);
+    await page.click("[data-do=feedback-Better]");
+    await page.evaluate(() => writes);
+    assert.equal(
+      await page.evaluate(
+        () => JSON.parse(localStorage.mockFile).db.history[0].feedback,
+      ),
+      "Better",
+    );
+    await page.click("[data-do=extend]");
+    assert.equal(await page.evaluate(() => session.factor), 1.1);
+    assert.ok(await page.evaluate(() => session.candidates.includes(p.sens)));
+    await page.evaluate(() => {
+      $("dialog").close();
+      delete report.evidence;
+      render(7);
+    });
     assert.equal(await page.locator(".plot").count(), 3);
     assert.deepEqual(errors, []);
     console.log("UI flow passed");
