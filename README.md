@@ -1,8 +1,8 @@
-# AimVector v0.4-BETA
+# AimVector v0.5-BETA
 
 **Which mouse sensitivity actually works for you?** Try three settings without seeing the numbers, then compare your accuracy, speed and control. AimVector runs offline on Windows and Linux using Rust and Tauri.
 
-[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/ef79573927361a714f0e1e38c8be1632c5225622/v0.4-BETA/AimVector-v0.4-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/ef79573927361a714f0e1e38c8be1632c5225622/v0.4-BETA/AimVector-v0.4-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
+[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/241d58cd46d8abe82acd93ebeea8e4c69168eb4b/v0.5-BETA/AimVector-v0.5-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/241d58cd46d8abe82acd93ebeea8e4c69168eb4b/v0.5-BETA/AimVector-v0.5-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
 
 ## How AimVector was built
 
@@ -20,9 +20,19 @@ AimVector compares settings **inside the app**. Whether a recommendation improve
 
 The first block shuffles the settings. The second reverses that order, so each setting has the same average position. That repeats one setting in the middle. The final verification pair is randomized separately.
 
+### New in v0.5-BETA
+
+**Have a specific setting in mind?** Enter it in the optional comparison field for two rounds per setting and a separate verification. Leave it blank to try your current setting alongside slower and faster options. **Narrow search** tests closer values around the leader while keeping your starting setting in the comparison. At slider limits you may get fewer candidates.
+
+**Why this result?** shows the score differences. Positive numbers favor the leader. A change needs a lead of at least 1.5 points over the runner-up, two wins over your starting setting and a verification win by more than one point. A loss of over five percentage points of accuracy, inconsistent input capture or a broad slowdown with declining accuracy can veto a switch. [See the exact rules](CHANGELOG.md#v05-beta).
+
+**Repeat with the same setup.** AimVector uses the latest test and up to four earlier assessments matching the profile, starting sensitivity, DPI, FOV, calibration, Roblox settings, scoring weights, polling label and input mode. It counts each session's independent winner. A setting within 5% of the leader's movement gain on the same side of baseline also counts. The starting setting only matches itself. Inconclusive sessions count toward the total. Older versions lack this evidence and are excluded.
+
+A strict majority must support the current winner. High confidence requires at least three unanimous tests and a current lead of four points or more. These labels describe repeatability in the app. After trying a setting in your game, save a **Better**, **Same** or **Worse** note in History. This stays local and does not influence future results.
+
 ## Find your game
 
-**v0.4-BETA adds [152 game and trainer profiles](docs/games.md)**. Click **Find game**, search by title or category and confirm your selection. Each profile keeps independent settings and history. Most new profiles need a measured turn before conversion. The examples are editable starting values.
+**Browse the [game and trainer profiles](docs/games.md)**. Click **Find game**, search by title or category and confirm your selection. Each profile keeps independent settings and history. Most new profiles need a measured turn before conversion. The examples are editable starting values.
 
 ### Minecraft aiming
 
@@ -65,11 +75,11 @@ Open Settings to adjust the sound effects volume, preview a hit or disable anima
 
 ## Linux x64
 
-Extract the tar.gz and run ./AimVector-v0.4-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
+Extract the tar.gz and run ./AimVector-v0.5-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
 
 ## Windows x64
 
-Extract the ZIP and launch AimVector-v0.4-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
+Extract the ZIP and launch AimVector-v0.5-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
 
 ### Mouse input check
 

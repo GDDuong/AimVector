@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.5-BETA
+
+**Your sensitivity is innocent until proven guilty.**
+
+### A second opinion for your mouse
+
+- The leader must clear a 1.5-point gap over the runner-up, beat the starting setting in both blind blocks and win a separate verification by more than one point. When the starting setting leads, the runner-up challenges it.
+- Keep your current setting if accuracy drops by more than five percentage points in the blind average or verification. A change of input mode during scored rounds also calls for a retest.
+- If most settings lose more than five percentage points of accuracy and more than 10% of speed on repeat, the report suggests a break. This is a warning about declining performance, not a fatigue diagnosis.
+
+### Does it hold up tomorrow?
+
+- Compare the current test with up to four earlier matching assessments. Each session casts one vote based on its own results. A split decision keeps your starting setting. High confidence requires unanimous support from at least three sessions and a four-point lead in the latest test.
+- Open **Why this result?** to see the gap, both blind comparisons, verification and the number of supporting sessions. Older reports remain readable and stay out of the vote.
+- Record **Better**, **Same** or **Worse** after trying the recommendation. You can change or clear this local note at any time. It never changes your score.
+
+### Two ways to narrow it down
+
+- Enter one optional challenger in Sensitivity Finder for four blind rounds plus verification. Leave it empty for the usual automatic search.
+- Choose **Narrow search** from a report to test closer settings around the leader. The first follow-up uses a factor of 1.10, then 1.05. Your starting setting stays in the test. Java Edition uses its curved sensitivity scale.
+
+These rules estimate performance in AimVector. Physical mouse testing and controlled in-game comparisons are still open. Apply settings manually and keep DPI fixed when checking the result.
+
 ## v0.4-BETA
 
 **Yes, you can train for Minecraft. The ground is a target now.**

@@ -12,6 +12,7 @@ From the repository root with Node.js 22 or later and Google Chrome or Chromium 
 
 ```sh
 npm install --no-save --package-lock=false playwright@1.62.1
+node tests/recommend.cjs
 node tests/ui.cjs
 node tests/mouse.cjs
 ```

@@ -1,6 +1,6 @@
 # Does the recommendation help in a game?
 
-**Evidence status for v0.4-BETA** — Automated checks exercise scoring, UI and simulated mouse input. No physical polling-rate matrix, in-game conversion dataset or controlled transfer study has been published. The following is a proposed protocol. A green test suite cannot tell you who wins a duel.
+**Evidence status for v0.5-BETA** — Automated checks exercise scoring, UI and simulated mouse input. No physical polling-rate matrix, in-game conversion dataset or controlled transfer study has been published. The following is a proposed protocol. A green test suite cannot tell you who wins a duel.
 
 ## 1. Verify the input path
 
@@ -43,7 +43,7 @@ Pick one repeatable in-game practice scenario and one primary outcome before col
 | --- | --- | --- |
 | Critical | Hardware and game conversions | Publish the two matrices above, including failures |
 | High | Order effects | Compare the current mirrored shuffle against balanced permutations across sessions. Log position and avoid adjacent repeats in the alternative schedule |
-| High | Multi-session recommendations | Match game, calibration, DPI, FOV and input mode. Compare repeated within-session differences against baseline. Avoid pooling raw scores normalized to different candidate sets. Validate on held-out days |
+| High | Multi-session recommendations | Validate the v0.5 majority rule on held-out days. Compare with single-session decisions, including unchanged recommendations and inconclusive trials |
 | High | README previews | Home and training screenshots plus a tracking clip included |
 | Medium | History graphs | Plot settings and outcomes by date, highlighting changes of hardware or calibration |
 | Low | Automatic updates | Define signed distribution, opt-in behavior and rollback before shipping |
