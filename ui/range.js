@@ -599,32 +599,10 @@ function paint(r) {
     let tx = clamp(x, -W / 2 + 34, W / 2 - 34),
       ty = clamp(y, -H / 2 + 65, H / 2 - 50);
     if (tx !== x || ty !== y) text("◆", tx, ty);
-    else if (r.task === 6) {
-      c.fillStyle = "#62f6d333";
-      c.fillRect(x - a, y - a, 2 * a, 2 * a);
-      c.strokeStyle = "#62f6d3";
-      c.lineWidth = 2;
-      c.strokeRect(x - a, y - a, 2 * a, 2 * a);
-      circle(x, y, 3, "#62f6d3", true);
-    } else {
-      circle(x, y, a, "#52f5cd44", true);
-      circle(x, y, a, "#62f6d3");
-      circle(x, y, 3, "#62f6d3", true);
-    }
-    let cx = fps ? 0 : r.x,
+    else drawTarget(c, x, y, a, r.task === 6);
+    const cx = fps ? 0 : r.x,
       cy = fps ? 0 : r.y;
-    c.save();
-    c.translate(cx, cy);
-    for (let j = 0; j < 4; j++) {
-      c.rotate(Math.PI / 2);
-      c.fillStyle = "#07111d";
-      c.fillRect(-3, 6, 6, 13);
-      c.fillStyle = r.held ? "#ffe369" : "white";
-      c.fillRect(-1.5, 7, 3, 10);
-    }
-    c.restore();
-    circle(cx, cy, 3, "white", true);
-    circle(cx, cy, 4, "#112330");
+    drawSight(c, cx, cy, r.held);
     feedback.pulse(c, r.pulse);
     if (r.held) circle(cx, cy, 21, "#ffe369");
     text(

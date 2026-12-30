@@ -122,6 +122,7 @@ async function initialize() {
         error,
     );
   }
+  restoreLook();
   render(0);
 }
 function chooseMode(destination = 1) {
@@ -274,10 +275,12 @@ function render(n = page) {
   $("nav").innerHTML = pages
     .map((s, i) => button(icon(i) + s, "page" + i, i === n ? "active" : ""))
     .join("");
-  main.innerHTML = `<header><h1>${pages[n] || "Assessment report"}</h1>${n === 7 ? "" : `<div class="row">${button("Find game", "browse")}<select aria-label="Mode" id="mode">${options(modes, m)}</select></div>`}</header>`;
+  main.innerHTML = `<header><h1>${pages[n] || "Assessment report"}</h1>${n === 7 ? "" : `<div class="row">${button(favoriteLabel(), "favorite") + button("Find game", "browse")}<select aria-label="Mode" id="mode">${options(modes, m)}</select></div>`}</header>`;
   let recent = db.history.filter((r) => r.key === key());
   if (n === 0) {
-    main.innerHTML += `<section class="hero"><canvas width="650" height="400"></canvas><div class="tag"><i></i> Guided assessment</div><h1>Find your sensitivity</h1><p>Compare three settings in a blind test and see where you aim best.</p>${primary("Start assessment", "page1")} &nbsp; <small>~ 5 min</small></section>
+    main.innerHTML +=
+      shortcuts() +
+      `<section class="hero"><canvas width="650" height="400"></canvas><div class="tag"><i></i> Guided assessment</div><h1>Find your sensitivity</h1><p>Compare three settings in a blind test and see where you aim best.</p>${primary("Start assessment", "page1")} &nbsp; <small>~ 5 min</small></section>
  <div class="row space"><h2>Quick tools</h2>${button("Mouse Input Test", "mouse-test", "input-test")}</div><div class="grid">${card(2, "Mouse analysis", "Visualize drift and control", "page2") + card(3, "Training", "Practice individual skills", "page3") + card(4, "Converter", "Match settings across games", "page4")}</div>
  <h2>Current profile</h2><section class="row"><div><small>Mouse DPI</small><h3>${p.dpi || "Unknown"}</h3></div><div><small>Polling rate</small><h3 id="homeRate">${rateLabel()}</h3></div><div><small>Sensitivity</small><h3>${p.sens}</h3></div><div><small>Last recommendation</small><h3>${recent.length ? fmt(recent[0].best) : "No tests yet"}</h3></div>${button("Edit profile", "page6")}</section>`;
     hero();
@@ -405,7 +408,10 @@ function render(n = page) {
         .join("") ||
         "<h2>No completed assessments yet</h2>" +
           primary("Get started", "page1"));
-  if (n === 6) feedback.settings(main);
+  if (n === 6) {
+    appearance();
+    feedback.settings(main);
+  }
   if (n === 7) showReport();
   window.scrollTo(0, 0);
 }
@@ -485,6 +491,7 @@ function convert() {
                 ? "Java sensitivity in percent • nearest slider setting may differ"
                 : "Standard yaw values")
           : "Enter positive values.";
+  if ($("#out em")) turnCheck(914.4 / (x * gainFor(a, A, s)));
 }
 function update() {
   if (!$("form").reportValidity()) return false;
@@ -523,6 +530,25 @@ document.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.do;
   if (!a) return;
   e.preventDefault();
+  if (a === "favorite") {
+    const i = db.favorites.indexOf(key());
+    if (i < 0) db.favorites.push(key());
+    else db.favorites.splice(i, 1);
+    save();
+    if (page === 0) render(0);
+    else e.target.closest("button").textContent = favoriteLabel();
+    return;
+  }
+  if (a.startsWith("quick-")) {
+    const k = db.favorites[+a.slice(6)];
+    m = k.startsWith("3:") ? 3 : +k;
+    if (m === 3) db.game = k.slice(2);
+    db.modeChosen = true;
+    load();
+    save();
+    render(1);
+    return;
+  }
   if (a === "browse") return chooseMode(page);
   if (a === "page1" && !db.modeChosen) return chooseMode();
   if (a.startsWith("page")) render(+a.slice(4));
@@ -619,3 +645,32 @@ function hero() {
   c.fill();
 }
 initialize();
+
+// Independent in-game measurements, never written back into calibration.
+function turnCheck(expected) {
+  const panel = document.createElement("details");
+  panel.className = "space";
+  panel.innerHTML = `<summary>Check in game • ${fmt(expected, 2)} cm per turn</summary>
+  <p class="space">Apply the target sensitivity and DPI. Without zoom or acceleration, line up with a landmark and measure one full horizontal turn three times. Use a different setting from your calibration point.</p>
+  <div class="grid space">${[1, 2, 3].map((i) => field("turn" + i, "Turn " + i + " (cm)", "", 0.001)).join("")}</div>
+  <p class="space" aria-live="polite">Enter three measurements to compare.</p>`;
+  $("#out").append(panel);
+  panel.oninput = (e) => {
+    e.stopPropagation();
+    const values = Array.from(
+      panel.querySelectorAll("input"),
+      (t) => t.valueAsNumber,
+    ).sort((a, b) => a - b);
+    panel.lastElementChild.textContent = values.every(
+      (v) => Number.isFinite(v) && v > 0,
+    )
+      ? "Median " +
+        fmt(values[1], 2) +
+        " cm • " +
+        fmt(100 * (values[1] / expected - 1), 2) +
+        "% from prediction • Spread " +
+        fmt(values[2] - values[0], 2) +
+        " cm. Positive means a slower turn. Repeat in both directions."
+      : "Enter three positive distances.";
+  };
+}

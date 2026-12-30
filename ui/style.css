@@ -361,3 +361,17 @@ html:not(.animate) button:active {
 .find-game, dialog select {display:block;width:100%;margin:8px 0}
 #mode{max-width:260px}
 button:disabled {opacity:.45;cursor:default}
+
+:root[data-theme="Plum"] {--bg:#17111f;--pane:#261c32;--edge:#473253;--control:#352641}
+:root[data-theme="Graphite"] {--bg:#101010;--pane:#202020;--edge:#454545;--control:#303030}
+:root:not([data-theme="Midnight"]) body {background:var(--bg)}
+:root:not([data-theme="Midnight"]) :is(aside,section,article,.card,dialog) {background:var(--pane);border-color:var(--edge)}
+:root:not([data-theme="Midnight"]) :is(select,input,button:not(.primary,.card,.active,nav button)) {background:var(--control)}
+.active,.input-test {background:color-mix(in srgb,var(--mint) 13%,#111925)}
+strong path {fill:var(--mint)}
+.shortcuts {align-items:center;margin:0 0 18px}
+.shortcuts button {padding:7px 12px;overflow-wrap:anywhere}
+#appearance canvas {display:block;width:100%;max-width:540px;margin:16px auto 0;border-radius:12px}
+#appearance input {height:42px;padding:4px;accent-color:var(--mint);cursor:pointer}
+#appearance input[type=checkbox] {height:auto}
+summary {cursor:pointer;color:var(--mint)}

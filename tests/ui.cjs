@@ -124,6 +124,23 @@ const { chromium } = require("playwright"),
     });
     await page.screenshot({ path: "/tmp/home.png" });
     await page.click("[data-do=page6]");
+    await page.selectOption("#appearance [name=theme]", "Plum");
+    await page.selectOption("#appearance [name=style]", "Ring");
+    await page.check("#appearance [name=bold]");
+    await page.click("[data-do=favorite]");
+    await page.evaluate(() => writes);
+    await page.reload();
+    await page.click("[data-do=quick-0]");
+    assert.equal(await page.inputValue("#mode"), "3");
+    assert.equal(await page.inputValue("#game"), "RIVALS");
+    assert.equal(await page.evaluate(() => db.look.style), "Ring");
+    assert.equal(
+      await page.evaluate(() => document.documentElement.dataset.theme),
+      "Plum",
+    );
+    await page.click("[data-do=page6]");
+    await page.click("#resetLook");
+    assert.equal(await page.evaluate(() => db.look.style), "Cross");
     await page.click(".effects button");
     assert.ok(await page.evaluate(() => startedSounds > 0));
     await page.fill(".effects input[type=range]", "0");
@@ -158,6 +175,10 @@ const { chromium } = require("playwright"),
     await page.selectOption("#to", "2");
     await page.fill("#vs", "0.4");
     assert.equal(await page.textContent("#out em"), "1.272727");
+    await page.click("#out summary");
+    for (const [i, v] of [40, 41, 42].entries())
+      await page.fill("#turn" + (i + 1), String(v));
+    assert.match(await page.textContent("#out"), /Median 41 cm • 0.44%/);
     await page.fill("#td", "1600");
     assert.equal(await page.textContent("#out em"), "0.636364");
     await page.click("[data-do=page1]");
@@ -220,6 +241,37 @@ const { chromium } = require("playwright"),
       render(7);
     });
     assert.equal(await page.locator(".plot").count(), 3);
+    await page.evaluate(() => {
+      function close(a, b) {
+        if (!Number.isFinite(a) || Math.abs(a - b) > 1e-8)
+          throw Error(a + " != " + b);
+      }
+      close(cm360(1, { dpi: 800 }, 0.4), 40.82142857142857);
+      close(cm360(2, { dpi: 800 }, 1), 51.95454545454545);
+      close(cm360(java, { dpi: 800 }, 100), 7.62);
+      close(gainFor(java, null, 0), 0.0096);
+      close(gainFor(java, null, 200), 0.6144);
+      const profile = { dpi: 800, cm: 36, sens: 2, clientSens: 0.5 };
+      close(cm360(3, profile, 4), 18);
+      for (let id = 1; id < modes.length; id++) {
+        for (const dest of [1, 2, 3, java]) {
+          const s = id === java ? 100 : 1;
+          const converted = sliderFor(
+            dest,
+            profile,
+            gainFor(id, profile, s) / 2,
+          );
+          close(
+            cm360(dest, { ...profile, dpi: 800 }, converted) * 0.5,
+            cm360(id, profile, s),
+          );
+          close(
+            sliderFor(id, profile, 2 * gainFor(dest, profile, converted)),
+            s,
+          );
+        }
+      }
+    });
     assert.deepEqual(errors, []);
     console.log("UI flow passed");
   } finally {
