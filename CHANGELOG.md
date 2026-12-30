@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.6-BETA
+
+**Your crosshair got a wardrobe. The hitboxes stayed put.**
+
+### Quick setup
+
+- Click **☆ Favorite** next to Find game to pin your current profile to Home. Click the star again to remove it without deleting settings or history.
+- Pick a shortcut under **Quick setup** to open Sensitivity Finder with that profile's saved settings. Check your DPI and calibration before starting. Roblox experiences get separate shortcuts, including RIVALS.
+
+### Appearance & aim
+
+- Open Settings to choose Midnight, Plum or Graphite with a Mint, Sky, Lavender or Peach accent.
+- Switch between a cross, dot and ring. Set crosshair size from 50% to 175% and choose separate crosshair and target colors. Stronger outlines and fill can help targets stand out.
+- See changes in a live preview using the same drawing code as the drills. Appearance saves locally. Reset appearance leaves profiles, favorites, history and audio alone. Hitboxes, movement gain and scoring stay unchanged.
+
+### Check the math
+
+- Expand **Check in game** under a valid conversion. Enter three measured turns for the target setup. Compare their median against the predicted cm/360, with a percentage difference and the spread between shortest and longest turns.
+- Measurement entries are temporary. Changing conversion inputs clears them. No measurements overwrite your calibration.
+- Added automated checks for known Valorant, CS2 and Minecraft Java values, calibrated Roblox scaling and conversions across different DPI settings. Tests also cover saved favorites, appearance controls and the in-game measurement form.
+
+The math checks do not establish that a specific game implements the assumed camera model or that a recommendation improves aim. See the [validation protocol](https://github.com/GDDuong/AimVector/blob/v0.6-BETA/docs/validation.md) for physical and in-game comparisons.
+
 ## v0.5-BETA
 
 **Your sensitivity is innocent until proven guilty.**

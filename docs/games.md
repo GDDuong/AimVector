@@ -1,4 +1,4 @@
-# Game profiles in v0.5-BETA
+# Game profiles in v0.6-BETA
 
 Open **Find game** and search by title or category. The 152 additions below join the existing Valorant, CS2 and Roblox experience profiles, General FPS, General Desktop and Custom. The catalog includes editions and aim trainers.
 

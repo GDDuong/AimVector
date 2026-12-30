@@ -1,8 +1,8 @@
-# AimVector v0.5-BETA
+# AimVector v0.6-BETA
 
 **Which mouse sensitivity actually works for you?** Try three settings without seeing the numbers, then compare your accuracy, speed and control. AimVector runs offline on Windows and Linux using Rust and Tauri.
 
-[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/241d58cd46d8abe82acd93ebeea8e4c69168eb4b/v0.5-BETA/AimVector-v0.5-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/241d58cd46d8abe82acd93ebeea8e4c69168eb4b/v0.5-BETA/AimVector-v0.5-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
+[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/4eb3cf438800756cf6890805ccdd603ff900b673/v0.6-BETA/AimVector-v0.6-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/4eb3cf438800756cf6890805ccdd603ff900b673/v0.6-BETA/AimVector-v0.6-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
 
 ## How AimVector was built
 
@@ -14,13 +14,19 @@ The app runs offline. Its scoring code compares your results locally, and your a
 
 ![AimVector home with General FPS selected](docs/media/home.png)
 
+## New in v0.6-BETA
+
+- **Favorite games** — Click the star next to **Find game**. Home now has a **Quick setup** shortcut for each pinned profile. Save any edits before leaving Settings. Roblox experiences can be pinned separately.
+- **Appearance & aim** — In Settings, choose a theme and accent, adjust the crosshair shape, size and color, and customize target color and visibility. Preview changes live. Reset appearance preserves your profiles and history.
+- **Check in game** — Open a conversion, apply the target settings manually, then enter three measured turns. The converter shows the median, percentage difference from prediction and spread. These measurements stay on screen only. Use a different setting from the one used to calibrate.
+
 ## What does the recommendation mean?
 
 AimVector compares settings **inside the app**. Whether a recommendation improves your performance in a real game is still an open question. [See the validation plan and v1.0 roadmap](docs/validation.md) or [record a comparison in your game](docs/transfer.csv).
 
 The first block shuffles the settings. The second reverses that order, so each setting has the same average position. That repeats one setting in the middle. The final verification pair is randomized separately.
 
-### New in v0.5-BETA
+### How recommendations work
 
 **Have a specific setting in mind?** Enter it in the optional comparison field for two rounds per setting and a separate verification. Leave it blank to try your current setting alongside slower and faster options. **Narrow search** tests closer values around the leader while keeping your starting setting in the comparison. At slider limits you may get fewer candidates.
 
@@ -75,11 +81,11 @@ Open Settings to adjust the sound effects volume, preview a hit or disable anima
 
 ## Linux x64
 
-Extract the tar.gz and run ./AimVector-v0.5-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
+Extract the tar.gz and run ./AimVector-v0.6-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
 
 ## Windows x64
 
-Extract the ZIP and launch AimVector-v0.5-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
+Extract the ZIP and launch AimVector-v0.6-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
 
 ### Mouse input check
 
