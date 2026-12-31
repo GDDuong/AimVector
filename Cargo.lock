@@ -25,7 +25,7 @@ dependencies = [
 
 [[package]]
 name = "aimvector"
-version = "0.6.0-BETA"
+version = "0.6.1-BETA"
 dependencies = [
  "serde",
  "serde_json",

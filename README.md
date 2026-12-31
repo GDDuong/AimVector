@@ -1,8 +1,8 @@
-# AimVector v0.6-BETA
+# AimVector v0.6.1-BETA
 
 **Which mouse sensitivity actually works for you?** Try three settings without seeing the numbers, then compare your accuracy, speed and control. AimVector runs offline on Windows and Linux using Rust and Tauri.
 
-[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/4eb3cf438800756cf6890805ccdd603ff900b673/v0.6-BETA/AimVector-v0.6-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/4eb3cf438800756cf6890805ccdd603ff900b673/v0.6-BETA/AimVector-v0.6-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
+[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/a661ed11aade52ffcf051c0634100f4a3350b49a/v0.6.1-BETA/AimVector-v0.6.1-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/a661ed11aade52ffcf051c0634100f4a3350b49a/v0.6.1-BETA/AimVector-v0.6.1-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
 
 ## How AimVector was built
 
@@ -14,7 +14,15 @@ The app runs offline. Its scoring code compares your results locally, and your a
 
 ![AimVector home with General FPS selected](docs/media/home.png)
 
-## New in v0.6-BETA
+## Languages in v0.6.1-BETA
+
+Choose **Language** on Home, during first setup or in Settings. **System default** follows your desktop WebView's language preferences. Switch instantly, even offline. Arabic supports right-to-left layout.
+
+English · Tiếng Việt · 简体中文 · Español · Português (Brasil) · Русский · 日本語 · 한국어 · Français · Deutsch · Türkçe · Bahasa Indonesia · ไทย · Polski · 繁體中文 · Italiano · العربية
+
+The first translation pass used Google Translate with additional terminology edits. [Help review a translation](docs/translations.md). Dates and sensitivity results use local formatting. Copied sensitivity values keep a decimal point for pasting into games.
+
+## Quick setup and customization
 
 - **Favorite games** — Click the star next to **Find game**. Home now has a **Quick setup** shortcut for each pinned profile. Save any edits before leaving Settings. Roblox experiences can be pinned separately.
 - **Appearance & aim** — In Settings, choose a theme and accent, adjust the crosshair shape, size and color, and customize target color and visibility. Preview changes live. Reset appearance preserves your profiles and history.
@@ -81,11 +89,11 @@ Open Settings to adjust the sound effects volume, preview a hit or disable anima
 
 ## Linux x64
 
-Extract the tar.gz and run ./AimVector-v0.6-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
+Extract the tar.gz and run ./AimVector-v0.6.1-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
 
 ## Windows x64
 
-Extract the ZIP and launch AimVector-v0.6-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
+Extract the ZIP and launch AimVector-v0.6.1-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
 
 ### Mouse input check
 

@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.6.1-BETA
+
+**Your mouse still speaks DPI. AimVector now speaks 17 languages.**
+
+### Pick your language
+
+- Choose a language on Home, in the first assessment dialog or in Settings. Switch immediately without restarting. The choice is saved alongside your existing local preferences.
+- **System default** follows the supported language preferences reported by the desktop WebView. English is the fallback. Chinese includes Simplified and Traditional variants.
+- Choose English, Vietnamese, Simplified Chinese, Spanish, Brazilian Portuguese, Russian, Japanese, Korean, French, German, Turkish, Indonesian, Thai, Polish, Traditional Chinese, Italian or Arabic.
+
+### Inside the app
+
+- Translated navigation, profile setup, mouse checks, drill prompts, conversion guidance, reports and recommendation explanations. Arabic uses a right-to-left layout.
+- Sensitivity displays and history dates follow your locale. Copied sensitivities use a decimal point for game input. Changing language leaves saved profiles, test history and scoring unchanged.
+- Language packs ship with both desktop builds. No internet connection or translation service is needed while using AimVector.
+
+### Help improve translations
+
+The initial translations used Google Translate with additional terminology edits. Native-speaker review is welcome, especially for gaming terms and longer instructions. Some technical messages may still appear in English. See the [translation guide](https://github.com/GDDuong/AimVector/blob/v0.6.1-BETA/docs/translations.md) for the file format and automated checks.
+
 ## v0.6-BETA
 
 **Your crosshair got a wardrobe. The hitboxes stayed put.**

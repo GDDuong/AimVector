@@ -13,6 +13,8 @@ From the repository root with Node.js 22 or later and Google Chrome or Chromium 
 ```sh
 npm install --no-save --package-lock=false playwright@1.62.1
 node tests/recommend.cjs
+node tests/locales.cjs
+node tests/language.cjs
 node tests/ui.cjs
 node tests/mouse.cjs
 ```
@@ -26,3 +28,7 @@ Include your OS and version, AimVector version, profile, exact steps and what ha
 ## Pull requests
 
 Keep scoring changes separate from cosmetic changes. Include a reproducible test case for scoring or input fixes. For UI changes include before and after screenshots and check reduced motion. Keep packaged builds in GitHub Releases and commit Cargo.lock alongside dependency changes.
+
+## Languages
+
+See the [translation guide](docs/translations.md) for editing language packs, checking placeholders and testing layout.

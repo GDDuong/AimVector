@@ -1,13 +1,13 @@
 {
   "productName": "AimVector",
-  "version": "0.6.0-BETA",
+  "version": "0.6.1-BETA",
   "identifier": "app.aimvector.desktop",
   "build": { "frontendDist": "ui" },
   "app": {
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "AimVector v0.6-BETA",
+        "title": "AimVector v0.6.1-BETA",
         "width": 1200,
         "height": 800,
         "minWidth": 940,
