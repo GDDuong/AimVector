@@ -27,3 +27,13 @@ Roblox documents [client camera sensitivity](https://create.roblox.com/docs/refe
 ## Minecraft Java Edition
 
 With sensitivity expressed as a percentage p, the standard unmodified Java model uses `1.2 × (0.2 + 0.003 × p)³` degrees per count. At 100%, this gives 0.15 degrees per count and 7.62 cm/360 at 800 DPI. Zero percent still rotates. The converter takes the cube root for the reverse direction. Use the nearest available slider setting and recheck your turn. Cinematic camera, zoom and mods may change the result. Bedrock uses a separate measured profile.
+
+## osu! mouse input
+
+The [osu! framework mouse handler](https://github.com/ppy/osu-framework/blob/master/osu.Framework/Input/Handlers/Mouse/MouseHandler.cs) multiplies relative movement by the selected sensitivity. The default is 1× with a 0.1–10 range and 0.01 precision. AimVector uses the same multiplier on the mouse deltas delivered to the app, then draws a moving cursor.
+
+The [stable options wiki](https://osu.ppy.sh/wiki/en/Client/Options) documents a 1× default and raw input. The [configuration reference](https://osu.ppy.sh/wiki/en/Client/Program_files/User_configuration_file) lists MouseSpeed and RawInput. These sources do not establish identical client behavior. AimVector uses one **osu!** profile for both clients as an approximation. Tests and history are shared. Use raw or relative mouse input. Absolute tablet input is unsupported.
+
+For a DPI change with unchanged resolution, scaling and input path, use `new multiplier = old multiplier × old DPI / new DPI`. Converter rounds to two decimal places. Mouse acceleration, scaling and cursor capture can change the result. A cursor has no cm/360 equivalent.
+
+To verify, place the cursor near one side of the playfield, mark the mouse position and move a short measured distance without touching a screen edge. Repeat at the second DPI with the suggested multiplier. Compare the cursor displacement in each client separately. The drills test cursor accuracy and control. They do not reproduce beatmaps or timing judgments.

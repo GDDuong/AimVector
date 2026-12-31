@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.6.2-BETA
+
+**We lost 78 profiles and found the circles.**
+
+### osu! joins the range
+
+- Search for **osu!**, **osu!lazer** or **osu!stable**. All three lead to one mouse profile called **osu!**. The current framework uses a multiplier on relative mouse movement. The stable wiki documents a 1× default and raw input. We could not verify a separate stable formula, so treat stable results as estimates.
+- Aim with a moving cursor in the existing drills. Enter a multiplier from 0.10× to 10.00× in 0.01 steps. Try blind comparisons, save results and pin the profile to Home. No camera calibration or FOV required.
+- Select osu! on both sides of Converter to change DPI at the same resolution. For example, 1.20× at 800 DPI becomes 0.60× at 1600 DPI. Mixing cursor and FPS rotation settings is blocked.
+- The profile models relative mouse movement. Tablet mapping, beatmaps and rhythm scoring are outside this release. Keep display scaling and resolution fixed and check the cursor travel in your client.
+
+### A shorter game list
+
+- Removed 78 entries from the pickers, including story campaigns, mixed survival games and many older franchise releases. Kept Minecraft, Roblox RIVALS, aim trainers, competitive shooters and selected action games with frequent precision aiming.
+- The picker now offers 81 entries including General FPS, General Desktop and Custom. See the [full catalog](https://github.com/GDDuong/AimVector/blob/v0.6.2-BETA/docs/games.md).
+- Retained games keep their original profile IDs. Retired entries disappear from favorites and search, while their saved data stays in the local file under the existing history limits. If the last active game was retired, startup falls back to General FPS.
+- Added checks for retired profiles, preserved settings, search aliases, cursor movement and DPI conversion. Added osu! guidance in all 17 languages.
+
 ## v0.6.1-BETA
 
 **Your mouse still speaks DPI. AimVector now speaks 17 languages.**

@@ -1,29 +1,23 @@
-# Game profiles in v0.6.1-BETA
+# Game profiles in v0.6.2-BETA
 
-Open **Find game** and search by title or category. The 152 additions below join the existing Valorant, CS2 and Roblox experience profiles, General FPS, General Desktop and Custom. The catalog includes editions and aim trainers.
+Use **Find game** to search 81 entries by title or category. The six original profiles are General Desktop, Valorant, CS2, Roblox (RIVALS or your saved experience), General FPS and Custom.
 
-Each profile has separate settings and history. Category weights below are design choices for accuracy, speed, tracking, stopping and consistency, in that order. The FOV and sensitivity examples are starting points. Except for Minecraft Java, these new profiles use your measured cm/360 to estimate changes near the calibrated setting. Use the same input mode, DPI, zoom and camera settings, then check the result in-game.
+The remaining 75 entries are listed below. We prioritized frequent target acquisition, tracking and precise clicks. We kept competitive multiplayer titles and selected precision-heavy action games across budgets. Many campaign games and older franchise entries were retired. Their IDs are reserved so another profile cannot inherit their settings.
 
-## Sandbox (14)
+Category weights are design choices, ordered by accuracy, speed, tracking, stopping and consistency. The FOV and sensitivity examples are starting points. The entries below use measured cm/360 except Minecraft Java and osu!. See [conversion assumptions](conversions.md).
+
+## Sandbox (6)
 
 Weights • 25 / 20 / 30 / 15 / 10
 
-- 7 Days to Die
-- ARK: Survival Ascended
-- ARK: Survival Evolved
 - DayZ
-- Garry's Mod
 - Minecraft Bedrock Edition
 - Minecraft Java Edition
-- Palworld
 - Rust
 - SCUM
-- Sons of the Forest
-- The Forest
 - Unturned
-- Valheim
 
-## Tactical (26)
+## Tactical (25)
 
 Weights • 40 / 15 / 10 / 20 / 15
 
@@ -46,7 +40,6 @@ Weights • 40 / 15 / 10 / 20 / 15
 - Hunt: Showdown 1896
 - Insurgency
 - Insurgency: Sandstorm
-- Rainbow Six Extraction
 - Rainbow Six Siege
 - Ready or Not
 - Squad
@@ -54,7 +47,7 @@ Weights • 40 / 15 / 10 / 20 / 15
 - Warface
 - Zero Hour
 
-## Battle royale (6)
+## Battle royale (5)
 
 Weights • 30 / 20 / 25 / 15 / 10
 
@@ -62,10 +55,9 @@ Weights • 30 / 20 / 25 / 15 / 10
 - Call of Duty: Warzone
 - Farlight 84
 - Fortnite
-- NARAKA: BLADEPOINT
 - PUBG: Battlegrounds
 
-## Heroes & arena (25)
+## Heroes & arena (21)
 
 Weights • 20 / 20 / 35 / 10 / 15
 
@@ -73,11 +65,7 @@ Weights • 20 / 20 / 35 / 10 / 15
 - Combat Master
 - Deadlock
 - Diabotical
-- Halo 2
-- Halo 3
 - Halo Infinite
-- Halo: Combat Evolved
-- Halo: Reach
 - KovaaK's
 - Krunker
 - Marvel Rivals
@@ -95,98 +83,40 @@ Weights • 20 / 20 / 35 / 10 / 15
 - Warfork
 - Xonotic
 
-## Military (26)
+## Military (7)
 
 Weights • 30 / 25 / 20 / 15 / 10
 
-- Battlefield 1
 - Battlefield 2042
-- Battlefield 3
 - Battlefield 4
 - Battlefield 6
-- Battlefield V
-- Battlefield: Bad Company 2
-- Call of Duty 4: Modern Warfare
-- Call of Duty: Black Ops
-- Call of Duty: Black Ops 4
 - Call of Duty: Black Ops 6
 - Call of Duty: Black Ops 7
-- Call of Duty: Black Ops Cold War
-- Call of Duty: Black Ops II
-- Call of Duty: Black Ops III
-- Call of Duty: Modern Warfare (2019)
-- Call of Duty: Modern Warfare II (2022)
 - Call of Duty: Modern Warfare III (2023)
-- Call of Duty: Vanguard
-- Call of Duty: WWII
-- Call of Duty: World at War
 - Enlisted
-- Isonzo
-- Rising Storm 2: Vietnam
-- Verdun
-- World War 3
 
-## Co-op (25)
+## Co-op (6)
 
 Weights • 25 / 25 / 25 / 10 / 15
 
-- Back 4 Blood
-- Borderlands 2
-- Borderlands 3
-- Borderlands 4
 - Deep Rock Galactic
 - Destiny 2
 - GTFO
-- Gunfire Reborn
-- Helldivers 2
 - Killing Floor 2
-- Left 4 Dead
 - Left 4 Dead 2
-- Payday 2
-- Payday 3
-- Remnant II
-- Risk of Rain 2
 - Roboquest
-- Sea of Thieves
-- Space Marine 2
-- The Division
-- The Division 2
-- The First Descendant
-- Vermintide 2
-- Warframe
-- Warhammer 40,000: Darktide
 
-## Action (30)
+## Action (4)
 
 Weights • 30 / 20 / 20 / 15 / 15
 
-- Black Mesa
-- Control
-- Cyberpunk 2077
-- DOOM (2016)
 - DOOM Eternal
-- DOOM: The Dark Ages
 - DUSK
-- Fallout 4
-- Fallout 76
-- Far Cry 3
-- Far Cry 4
-- Far Cry 5
-- Far Cry 6
-- Ghost Recon Breakpoint
-- Ghost Recon Wildlands
-- Grand Theft Auto V
-- Half-Life
-- Half-Life 2
 - Metal: Hellsinger
-- Portal
-- Portal 2
-- Red Dead Redemption 2
-- Resident Evil 4 (2023)
-- Resident Evil Village
-- S.T.A.L.K.E.R. 2
-- Sniper Elite 5
-- Starfield
-- The Outer Worlds
 - ULTRAKILL
-- Watch Dogs 2
+
+## Cursor gain (1)
+
+Weights • 40 / 25 / 10 / 10 / 15
+
+- osu!

@@ -1,8 +1,8 @@
-# AimVector v0.6.1-BETA
+# AimVector v0.6.2-BETA
 
 **Which mouse sensitivity actually works for you?** Try three settings without seeing the numbers, then compare your accuracy, speed and control. AimVector runs offline on Windows and Linux using Rust and Tauri.
 
-[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/a661ed11aade52ffcf051c0634100f4a3350b49a/v0.6.1-BETA/AimVector-v0.6.1-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/a661ed11aade52ffcf051c0634100f4a3350b49a/v0.6.1-BETA/AimVector-v0.6.1-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
+[Download for Windows x64](https://raw.githubusercontent.com/GDDuong/AimVector/66dfefd4fcc4c08fee0fd0862e905a66bee9c9f7/v0.6.2-BETA/AimVector-v0.6.2-BETA-Windows-x64.zip) · [Download for Linux x64](https://raw.githubusercontent.com/GDDuong/AimVector/66dfefd4fcc4c08fee0fd0862e905a66bee9c9f7/v0.6.2-BETA/AimVector-v0.6.2-BETA-Linux-x64.tar.gz) · [Release notes](CHANGELOG.md)
 
 ## How AimVector was built
 
@@ -14,7 +14,13 @@ The app runs offline. Its scoring code compares your results locally, and your a
 
 ![AimVector home with General FPS selected](docs/media/home.png)
 
-## Languages in v0.6.1-BETA
+## New in v0.6.2-BETA
+
+The [shorter catalog](docs/games.md) keeps 81 entries focused on aiming, including Minecraft and Roblox RIVALS. The app hides retired profiles and their shortcuts but keeps their data in your local file under the usual history limits. If you last used a retired game, AimVector opens General FPS.
+
+**osu!** uses a moving cursor. Search for **osu!**, **osu!lazer** or **osu!stable** and enter your mouse sensitivity multiplier. Keep resolution and display scaling fixed. Use relative mouse input. The stable estimate needs in-game verification. For a DPI change, choose osu! on both sides of Converter. [How cursor sensitivity works](docs/conversions.md#osu-mouse-input).
+
+## Languages
 
 Choose **Language** on Home, during first setup or in Settings. **System default** follows your desktop WebView's language preferences. Switch instantly, even offline. Arabic supports right-to-left layout.
 
@@ -89,11 +95,11 @@ Open Settings to adjust the sound effects volume, preview a hit or disable anima
 
 ## Linux x64
 
-Extract the tar.gz and run ./AimVector-v0.6.1-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
+Extract the tar.gz and run ./AimVector-v0.6.2-BETA-Linux-x64 from the extracted folder. Built on Debian 13 for X11 or XWayland. Install libwebkit2gtk-4.1-0 and libgtk-3-0t64 on Debian 13. The Linux build uses X11 pointer events. Acceleration, scaling and remote input affect the effective DPI, so calibrate locally on the machine you play on. Press Esc to release the pointer.
 
 ## Windows x64
 
-Extract the ZIP and launch AimVector-v0.6.1-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
+Extract the ZIP and launch AimVector-v0.6.2-BETA-Windows-x64.exe alongside WebView2Loader.dll. Windows 10/11 with Microsoft Edge WebView2 Runtime is required. The build is unsigned. No administrator privileges, account, network or game integration is needed.
 
 ### Mouse input check
 
