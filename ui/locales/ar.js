@@ -366,5 +366,7 @@ catalogs["ar"] = {
   "{0} points": "{0} نقطة",
   "Low confidence": "ثقة منخفضة",
   "Moderate confidence": "ثقة معتدلة",
-  "High confidence": "ثقة عالية"
+  "High confidence": "ثقة عالية",
+  "Mouse only. Use relative input at the same resolution. Stable is an estimate.": "للماوس فقط. استخدم الإدخال النسبي بنفس دقة الشاشة. النتيجة لإصدار stable تقديرية.",
+  "No cm/360 conversion. Select osu! on both sides to change DPI.": "لا يمكن التحويل بوحدة سم لكل دورة. اختر osu! على الجانبين لتغيير DPI."
 };

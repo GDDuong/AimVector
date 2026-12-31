@@ -366,5 +366,7 @@ catalogs["tr"] = {
   "{0} points": "{0} points",
   "Low confidence": "Low confidence",
   "Moderate confidence": "Orta derecede güven",
-  "High confidence": "High confidence"
+  "High confidence": "High confidence",
+  "Mouse only. Use relative input at the same resolution. Stable is an estimate.": "Yalnızca fare. Aynı çözünürlükte göreli giriş kullanın. stable sonucu tahminidir.",
+  "No cm/360 conversion. Select osu! on both sides to change DPI.": "cm/360 dönüşümü yok. DPI değiştirmek için iki tarafta da osu! seçin."
 };

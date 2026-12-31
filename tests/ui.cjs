@@ -86,8 +86,10 @@ const { chromium } = require("playwright"),
     await page.selectOption("#to", "7");
     assert.match(await page.textContent("#out"), /calibrated/);
     await page.evaluate(async () => {
-      if (new Set(modes).size !== 158) throw Error("Duplicate games");
+      if (new Set(modes.filter(Boolean)).size !== 81)
+        throw Error("Duplicate games");
       for (let i = 0; i < modes.length; i++) {
+        if (!modes[i]) continue;
         m = i;
         load();
         render(1);
@@ -254,6 +256,7 @@ const { chromium } = require("playwright"),
       const profile = { dpi: 800, cm: 36, sens: 2, clientSens: 0.5 };
       close(cm360(3, profile, 4), 18);
       for (let id = 1; id < modes.length; id++) {
+        if (!modes[id] || isCursorMode(id)) continue;
         for (const dest of [1, 2, 3, java]) {
           const s = id === java ? 100 : 1;
           const converted = sliderFor(
@@ -272,6 +275,59 @@ const { chromium } = require("playwright"),
         }
       }
     });
+    // A v0.6.1 profile whose selected game is no longer listed.
+    await page.evaluate(async () => {
+      await writes;
+      const old = JSON.parse(localStorage.mockFile);
+      old.db.mode = 138;
+      old.db.profiles[138] = { sens: 9 };
+      old.db.profiles[23].sens = 2.35;
+      old.db.favorites = ["138", "23"];
+      localStorage.mockFile = JSON.stringify(old);
+    });
+    await page.reload();
+    await page.waitForSelector("#mode");
+    assert.equal(await page.inputValue("#mode"), "4");
+    assert.equal(await page.locator("#mode option").count(), 81);
+    assert.equal(await page.locator("#mode option[value='138']").count(), 0);
+    assert.equal(await page.locator("[data-do=quick-0]").count(), 0);
+    await page.click("[data-do=quick-1]");
+    assert.equal(await page.inputValue("#sens"), "2.35");
+    await page.click("[data-do=browse]");
+    for (const q of ["osu!stable", "osu!lazer", "osu", "osu stable"]) {
+      await page.fill("dialog input", q);
+      assert.equal(await page.inputValue("dialog select:not(.locale)"), "158");
+    }
+    await page.click("dialog button:first-child");
+    assert.equal(await page.locator("#cm,#fov,#calibrated").count(), 0);
+    await page.fill("#sens", "1.2");
+    await page.evaluate(async () => {
+      update();
+      await writes;
+      if (JSON.parse(localStorage.mockFile).db.profiles[138].sens !== 9)
+        throw Error("Lost retired data");
+      if (cm360(m, p, p.sens) !== 0)
+        throw Error("Cursor should have no rotation");
+      begin("train", 0);
+      $("dialog").close();
+      await play("train", "osu!");
+      step(0, []);
+      step(0.1, [[0, 100, -50, 0]]);
+      if (round.x !== 120 || round.y !== -60) throw Error("Wrong cursor gain");
+      release();
+      begin("full");
+      if (
+        !session.candidates.includes(0.96) ||
+        !session.candidates.includes(1.5)
+      )
+        throw Error("Wrong multiplier");
+      $("dialog").close();
+    });
+    await page.click("[data-do=page4]");
+    await page.fill("#td", "1600");
+    assert.equal(await page.textContent("#out em"), "0.6×");
+    await page.selectOption("#to", "1");
+    assert.match(await page.textContent("#out"), /No cm/);
     assert.deepEqual(errors, []);
     console.log("UI flow passed");
   } finally {

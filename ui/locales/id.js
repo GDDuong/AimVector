@@ -366,5 +366,7 @@ catalogs["id"] = {
   "{0} points": "{0} poin",
   "Low confidence": "Kepercayaan diri yang rendah",
   "Moderate confidence": "Keyakinan sedang",
-  "High confidence": "Kepercayaan diri yang tinggi"
+  "High confidence": "Kepercayaan diri yang tinggi",
+  "Mouse only. Use relative input at the same resolution. Stable is an estimate.": "Khusus mouse. Gunakan input relatif pada resolusi yang sama. Hasil untuk stable adalah perkiraan.",
+  "No cm/360 conversion. Select osu! on both sides to change DPI.": "Konversi cm/360 tidak tersedia. Pilih osu! di kedua sisi untuk mengubah DPI."
 };

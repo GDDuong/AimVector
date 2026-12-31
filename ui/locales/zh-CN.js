@@ -366,5 +366,7 @@ catalogs["zh-CN"] = {
   "{0} points": "{0} 点",
   "Low confidence": "信心度低",
   "Moderate confidence": "中等信心",
-  "High confidence": "高置信度"
+  "High confidence": "高置信度",
+  "Mouse only. Use relative input at the same resolution. Stable is an estimate.": "仅适用于鼠标。请使用相对输入并保持分辨率不变。stable 的结果仅为估算。",
+  "No cm/360 conversion. Select osu! on both sides to change DPI.": "无法使用 cm/360 换算。要更改 DPI，请两边都选择 osu!。"
 };

@@ -366,5 +366,7 @@ catalogs["th"] = {
   "{0} points": "{0} คะแนน",
   "Low confidence": "ความมั่นใจต่ำ",
   "Moderate confidence": "ความมั่นใจปานกลาง",
-  "High confidence": "มีความมั่นใจสูง"
+  "High confidence": "มีความมั่นใจสูง",
+  "Mouse only. Use relative input at the same resolution. Stable is an estimate.": "สำหรับเมาส์เท่านั้น ใช้อินพุตแบบสัมพัทธ์ที่ความละเอียดเดิม ผลสำหรับ stable เป็นค่าประมาณ",
+  "No cm/360 conversion. Select osu! on both sides to change DPI.": "แปลงด้วย cm/360 ไม่ได้ เลือก osu! ทั้งสองด้านเพื่อเปลี่ยน DPI"
 };

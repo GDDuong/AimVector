@@ -366,5 +366,7 @@ catalogs["es"] = {
   "{0} points": "{0} puntos",
   "Low confidence": "Baja confianza",
   "Moderate confidence": "Confianza moderada",
-  "High confidence": "Alta confianza"
+  "High confidence": "Alta confianza",
+  "Mouse only. Use relative input at the same resolution. Stable is an estimate.": "Solo ratón. Usa entrada relativa con la misma resolución. El resultado para stable es una estimación.",
+  "No cm/360 conversion. Select osu! on both sides to change DPI.": "No se puede convertir por cm/360. Selecciona osu! en ambos lados para cambiar los DPI."
 };

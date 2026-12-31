@@ -366,5 +366,7 @@ catalogs["vi"] = {
   "{0} points": "{0} điểm",
   "Low confidence": "Độ tin cậy thấp",
   "Moderate confidence": "Độ tin cậy vừa phải",
-  "High confidence": "Độ tin cậy cao"
+  "High confidence": "Độ tin cậy cao",
+  "Mouse only. Use relative input at the same resolution. Stable is an estimate.": "Chỉ dùng chuột. Dùng đầu vào tương đối và giữ nguyên độ phân giải. Kết quả cho stable chỉ là ước tính.",
+  "No cm/360 conversion. Select osu! on both sides to change DPI.": "Không thể đổi theo cm/360. Chọn osu! ở cả hai bên để đổi DPI."
 };

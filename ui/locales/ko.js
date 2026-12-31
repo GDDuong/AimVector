@@ -366,5 +366,7 @@ catalogs["ko"] = {
   "{0} points": "{0}포인트",
   "Low confidence": "낮은 신뢰도",
   "Moderate confidence": "보통의 자신감",
-  "High confidence": "높은 신뢰도"
+  "High confidence": "높은 신뢰도",
+  "Mouse only. Use relative input at the same resolution. Stable is an estimate.": "마우스 전용입니다. 같은 해상도에서 상대 입력을 사용하세요. stable 결과는 추정치입니다.",
+  "No cm/360 conversion. Select osu! on both sides to change DPI.": "cm/360 변환은 지원되지 않습니다. DPI를 변경하려면 양쪽에서 osu!를 선택하세요."
 };

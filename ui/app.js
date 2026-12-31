@@ -101,10 +101,11 @@ async function initialize() {
         !saved.profiles ||
         !Array.isArray(saved.history) ||
         !Number.isInteger(saved.mode) ||
-        !modes[saved.mode]
+        (!modes[saved.mode] && !retired(saved.mode))
       )
         throw Error("Unrecognized profile data.");
       db = saved;
+      if (retired(db.mode)) db.mode = 4;
     }
     feedback.restore(
       state
@@ -166,7 +167,7 @@ function chooseMode(destination = 1) {
           ? "Measure cm / 360°"
           : id === java
             ? "Java slider 0–200%"
-            : id
+            : !isCursorMode(id)
               ? "Standard rotation"
               : "Cursor gain");
   }
@@ -214,7 +215,7 @@ const yaw = (mode, profile) =>
   [0, 0.07, 0.022][mode] ||
   914.4 / (profile.cm * (profile.dpi || 800) * profile.sens);
 const cm360 = (mode, a, s) =>
-  mode && a.dpi ? 914.4 / (a.dpi * gainFor(mode, a, s)) : 0;
+  !isCursorMode(mode) && a.dpi ? 914.4 / (a.dpi * gainFor(mode, a, s)) : 0;
 const drills = [
   "Flicks",
   "Micro precision",
@@ -315,25 +316,26 @@ function render(n = page) {
        "<hr>"
      : ""
  }
- <div class="grid">${field("dpi", "Mouse DPI • 0 if unknown", p.dpi) + field("sens", m === 3 ? esc(sliderLabel(p)) : m === java ? "Java sensitivity (%)" : m ? "Current sensitivity" : "Current multiplier", p.sens, m === java ? 0 : 0.00001, m === java ? 200 : m === 3 && p.clientOnly ? 4 : 100000) + field("pad", "Mousepad width (cm)", p.pad, 1)}
- ${m ? field("fov", "Horizontal FOV (°)", p.fov, 35, 155) : ""}${measured(m) ? field("cm", "Measured cm / 360°", p.cm, 1, 500) : ""}</div>
+ <div class="grid">${field("dpi", "Mouse DPI • 0 if unknown", p.dpi) + field("sens", m === 3 ? esc(sliderLabel(p)) : m === java ? "Java sensitivity (%)" : m ? "Current sensitivity" : "Current multiplier", p.sens, m === java ? 0 : m === osu ? 0.1 : 0.00001, m === java ? 200 : m === osu ? 10 : m === 3 && p.clientOnly ? 4 : 100000) + field("pad", "Mousepad width (cm)", p.pad, 1)}
+ ${!isCursorMode(m) ? field("fov", "Horizontal FOV (°)", p.fov, 35, 155) : ""}${measured(m) ? field("cm", "Measured cm / 360°", p.cm, 1, 500) : ""}</div>
  ${m === 3 ? robloxFields() : ""}
  ${n === 1 ? '<label>Compare against one sensitivity (optional)<input type="number" step="any" id="challenger" placeholder="Leave blank for automatic search"></label>' : ""}
  ${rateFields()}
- <p class="space">${m === java ? "Use the Java sensitivity percent (0–200). Normal is 100%. Enter horizontal FOV. A 70° vertical FOV is about 102.45° at 16:9." : measured(m) ? "In-game, line up with a landmark and measure mouse travel for one full hip-fire turn. Enter that distance above. Results assume linear sensitivity. With unknown DPI, camera scale is approximate." : m ? "Use hip-fire settings and leave mouse DPI unchanged." : "The desktop test simulates cursor gain from relative mouse movement. Compare relative changes only."}</p>
+ <p class="space">${m === osu ? "osu! / osu!stable • Mouse only. Use relative input at the same resolution. Stable is an estimate." : m === java ? "Use the Java sensitivity percent (0–200). Normal is 100%. Enter horizontal FOV. A 70° vertical FOV is about 102.45° at 16:9." : measured(m) ? "In-game, line up with a landmark and measure mouse travel for one full hip-fire turn. Enter that distance above. Results assume linear sensitivity. With unknown DPI, camera scale is approximate." : m ? "Use hip-fire settings and leave mouse DPI unchanged." : "The desktop test simulates cursor gain from relative mouse movement. Compare relative changes only."}</p>
  ${measured(m) ? "<label><input type=checkbox id=calibrated " + (p.calibrated ? "checked" : "") + "> I measured this turn at the entered DPI and sensitivity</label>" : ""}
  ${m === 5 ? '<h2>Scoring weights</h2><div class="grid">' + p.weights.map((v, i) => field("w" + i, ["Accuracy", "Speed", "Tracking", "Stopping", "Consistency"][i], v, 0, 100)).join("") + "</div>" : ""}
  <div class="actions">${primary(n === 1 ? "Begin movement test" : "Save profile", n === 1 ? "start" : "save") + button("Measure DPI", "dpi")}</div></section></form>`;
     detectRate();
     function syncComparison() {
       if (!$("#challenger")) return;
-      for (const prop of ["min", "max"])
+      for (const prop of ["min", "max", "step"])
         $("#challenger")[prop] = $("#sens")[prop];
       if ($("#roundCount"))
         $("#roundCount").textContent = $("#challenger").value
           ? "4"
           : "Usually 6";
     }
+    if (m === osu) $("#sens").step = "0.01";
     syncComparison();
     $("form").oninput = (e) => {
       if (
@@ -374,7 +376,12 @@ function render(n = page) {
       drills
         .slice(0, minecraft() ? 7 : 5)
         .map((d, i) =>
-          card(3, !m && i === 2 ? "Drag and follow" : d, desc[i], "train" + i),
+          card(
+            3,
+            isCursorMode(m) && i === 2 ? "Drag and follow" : d,
+            desc[i],
+            "train" + i,
+          ),
         )
         .join("") +
       "</div>";
@@ -387,7 +394,7 @@ function render(n = page) {
       '</div><div class="grid space"><label>From<select id="from">' +
       options(modes, m || 2) +
       '</select></label><label>To<select id="to">' +
-      options(modes, m === 1 ? 2 : 1) +
+      options(modes, m === osu ? osu : m === 1 ? 2 : 1) +
       '</select></label></div><div id="out" class="space"></div></section>';
     searchPicker($("#from"));
     searchPicker($("#to"));
@@ -438,6 +445,32 @@ function convert() {
   let A = db.profiles[a === 3 ? "3:" + db.game : a],
     B = db.profiles[b === 3 ? "3:" + db.game : b];
   const roblox = a === 3 || b === 3;
+  if (!$("#from").disabled && !$("#to").disabled && (a === osu || b === osu)) {
+    const out = $("#out");
+    if (a !== b) {
+      out.textContent =
+        "osu! • No cm/360 conversion. Select osu! on both sides to change DPI.";
+      return;
+    }
+    const value = (s * x) / y;
+    if (!(
+      x > 0 &&
+      y > 0 &&
+      s >= 0.1 &&
+      s <= 10 &&
+      value >= 0.1 &&
+      value <= 10
+    )) {
+      out.textContent =
+        "osu! • 0.10× – 10.00× • " + t("Enter positive values.");
+      return;
+    }
+    out.innerHTML =
+      "<em>" +
+      fmt(value, 2) +
+      "×</em>osu! / osu!stable • Mouse only. Use relative input at the same resolution. Stable is an estimate.";
+    return;
+  }
   const profile = a === 3 ? A : B;
   if (roblox && !profile?.clientOnly && !profile?.clientSens) {
     $("#out").textContent =

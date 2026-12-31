@@ -366,5 +366,7 @@ catalogs["ja"] = {
   "{0} points": "{0}ポイント",
   "Low confidence": "低い信頼性",
   "Moderate confidence": "適度な自信",
-  "High confidence": "高い信頼性"
+  "High confidence": "高い信頼性",
+  "Mouse only. Use relative input at the same resolution. Stable is an estimate.": "マウス専用。同じ解像度で相対入力を使ってください。stable の結果は推定値です。",
+  "No cm/360 conversion. Select osu! on both sides to change DPI.": "cm/360 では換算できません。DPI を変えるには両方で osu! を選択してください。"
 };

@@ -21,7 +21,7 @@ function restoreLook() {
         (k) =>
           typeof k === "string" &&
           Object.hasOwn(db.profiles, k) &&
-          (k.startsWith("3:") || modes[+k]),
+          (k.startsWith("3:") || modes[+k] || retired(+k)),
       )
     : [];
   const look = (db.look = { ...standardLook, ...db.look });
@@ -45,10 +45,11 @@ function favoriteLabel() {
   return db.favorites.includes(key()) ? "★ Favorited" : "☆ Favorite";
 }
 function shortcuts() {
-  return db.favorites.length
+  const visible = db.favorites.filter((k) => !retired(+k));
+  return visible.length
     ? '<div class="actions shortcuts"><small>Quick setup</small>' +
-        db.favorites
-          .map((k, i) =>
+        visible
+          .map((k) =>
             button(
               [0, 4, 5].includes(+k)
                 ? modes[+k]
@@ -57,7 +58,7 @@ function shortcuts() {
                       k.startsWith("3:") ? "Roblox • " + k.slice(2) : modes[+k],
                     ) +
                     "</bdi>",
-              "quick-" + i,
+              "quick-" + db.favorites.indexOf(k),
               k === key() ? "active" : "",
             ),
           )

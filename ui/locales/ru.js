@@ -366,5 +366,7 @@ catalogs["ru"] = {
   "{0} points": "{0} балла",
   "Low confidence": "Низкая достоверность",
   "Moderate confidence": "Умеренная уверенность",
-  "High confidence": "Высокая уверенность"
+  "High confidence": "Высокая уверенность",
+  "Mouse only. Use relative input at the same resolution. Stable is an estimate.": "Только мышь. Используйте относительный ввод при том же разрешении. Для stable результат приблизительный.",
+  "No cm/360 conversion. Select osu! on both sides to change DPI.": "Пересчёт по см/360 недоступен. Для смены DPI выберите osu! с обеих сторон."
 };

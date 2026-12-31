@@ -73,7 +73,8 @@ function begin(
   challenger = null,
 ) {
   if (!invoke) return showAlert("Open the desktop application to start.");
-  const max = m === java ? 200 : m === 3 && p.clientOnly ? 4 : 100000;
+  const max =
+    m === osu ? 10 : m === java ? 200 : m === 3 && p.clientOnly ? 4 : 100000;
   const values =
     challenger === null
       ? [1 / factor, 1, factor].map((k) => {
@@ -83,6 +84,7 @@ function begin(
               : m === java
                 ? Math.round(sliderFor(java, p, gainFor(java, p, center) * k))
                 : center * k;
+          if (m === osu) return clamp(+v.toFixed(2), 0.1, max);
           return Math.abs(v - p.sens) < 1e-9
             ? p.sens
             : clamp(v, m === java ? 0 : 0.00001, max);
@@ -126,7 +128,7 @@ function prepare(kind) {
       : kind === "dpi"
         ? "Place your mouse beside a ruler. Press Start, wait for GO, move exactly 10 cm right, then left-click without lifting."
         : "Click the circles quickly and accurately. For tracking, hold the left button while following the moving ring." +
-          (!m ? " Start dragging inside the ring." : "");
+          (isCursorMode(m) ? " Start dragging inside the ring." : "");
   if (kind === "train" && s.skill === 5)
     msg =
       "Hold left click while following a jumping target through quick strafe reversals.";
@@ -375,7 +377,7 @@ function spawn(r, t) {
     r.radius = 17;
     return;
   }
-  let scale = m ? 1 : H / 58;
+  let scale = !isCursorMode(m) ? 1 : H / 58;
   if (r.task === 6) {
     r.radius = 1.75;
     r.tx = (n % 2 ? 1 : -1) * (4 + (n % 3) * 4);
@@ -429,11 +431,11 @@ function step(t, events) {
     }
   }
   let tracking = r.task === 2 || r.task === 5;
-  if (tracking && m) r.down = !!r.held;
+  if (tracking && !isCursorMode(m)) r.down = !!r.held;
   if (tracking) {
     let k = t - (seg * r.duration) / 5 + r.seed;
-    r.tx = Math.sin(k * 1.75) * (m ? 15 : H * 0.26);
-    r.ty = Math.sin(k * 2.6) * (m ? 6 : H * 0.11);
+    r.tx = Math.sin(k * 1.75) * (!isCursorMode(m) ? 15 : H * 0.26);
+    r.ty = Math.sin(k * 2.6) * (!isCursorMode(m) ? 6 : H * 0.11);
     if (r.task === 5) {
       r.tx =
         ((16 * 2) / Math.PI) * Math.asin(Math.sin(k * 2.7)) +
@@ -460,7 +462,7 @@ function step(t, events) {
       }
       continue;
     }
-    let cursor = !m || r.kind === "analysis";
+    let cursor = isCursorMode(m) || r.kind === "analysis";
     r.x = clamp(r.x, cursor ? -W / 2 : -65, cursor ? W / 2 : 65);
     r.y = clamp(r.y, cursor ? -H / 2 : -50, cursor ? H / 2 : 50);
     let inside =
@@ -469,7 +471,7 @@ function step(t, events) {
         : dist(r.tx - r.x, r.ty - r.y) <= r.radius;
     if (!inside) r.entered = null;
     else r.entered ??= t;
-    if (flags & 1) r.down = !!m || inside;
+    if (flags & 1) r.down = !cursor || inside;
     if (flags & 2) r.down = false;
     if (r.kind === "analysis") {
       if (dist(r.x - r.path.at(-1)[0], r.y - r.path.at(-1)[1]) > 2)
@@ -498,7 +500,7 @@ function step(t, events) {
     if (flags & 1) {
       r.shots++;
       const landed = inside && (r.task !== 4 || t - r.entered >= 0.08);
-      feedback.mark(r, m ? 0 : r.x, m ? 0 : r.y, landed);
+      feedback.mark(r, cursor ? r.x : 0, cursor ? r.y : 0, landed);
       if (landed) {
         r.hit++;
         r.times.push(t - r.x0);
@@ -512,8 +514,8 @@ function step(t, events) {
   if (tracking && r.down && dist(r.tx - r.x, r.ty - r.y) <= r.radius)
     r.on += dt;
   if (["test", "verify"].includes(r.kind)) {
-    let u = m ? r.x / 55 : r.x / W,
-      v = m ? r.y / 36 : r.y / H;
+    let u = !isCursorMode(m) ? r.x / 55 : r.x / W,
+      v = !isCursorMode(m) ? r.y / 36 : r.y / H;
     r.heat[
       clamp(Math.floor((v + 0.5) * 10), 0, 9) * 18 +
         clamp(Math.floor((u + 0.5) * 18), 0, 17)
@@ -541,7 +543,7 @@ function paint(r) {
     c.fillText(translateText(str), x, y, W - 34);
   }
   let analysis = r.kind === "analysis",
-    fps = m && !analysis;
+    fps = !isCursorMode(m) && !analysis;
   if (r.t < 0) {
     if (feedback.motion) {
       c.strokeStyle = "#62f6d3";
@@ -609,7 +611,7 @@ function paint(r) {
       analysis
         ? "Trace the line and click"
         : r.task === 2 || r.task === 5
-          ? m
+          ? !isCursorMode(m)
             ? "Hold left click and keep the ring over the center crosshair"
             : "Grab the ring and drag with it"
           : r.task === 4
@@ -915,7 +917,7 @@ function showReport() {
  <div class="actions">${primary("Copy sensitivity", "copy") + button("How to apply", "apply") + button("Save as profile", "adopt") + button("Retest", "page1") + button("Narrow search around " + fmt(top.sens), "extend")}</div></section>
  ${showEvidence(report)}
  <p class="space">Polling rate • ${esc(a.rate || "Not recorded")}</p>
- <div class="grid space">${stat("Effective DPI", m && m !== java && a.dpi ? fmt(best * a.dpi, 2) : "—") + stat("cm / 360°", cm ? fmt(cm, 2) : "—") + stat("Tracking at leading setting", pct(top.track))}</div>
+ <div class="grid space">${stat("Effective DPI", m && m !== java && a.dpi ? fmt(best * a.dpi, 2) : "—") + (m === osu ? stat("Cursor gain", fmt(best, 2) + "×") : stat("cm / 360°", cm ? fmt(cm, 2) : "—")) + stat("Tracking at leading setting", pct(top.track))}</div>
  ${cm / 2 > a.pad ? "<p>One 180° turn exceeds your mousepad width.</p>" : ""}`;
   let c = chart("Accuracy & speed by sensitivity", "plot"),
     sorted = rows.slice().sort((a, b) => a.sens - b.sens);
@@ -968,6 +970,16 @@ function showReport() {
   drawMotion(motion);
 }
 function applyText() {
+  if (m === osu)
+    return (
+      "osu! / osu!stable → " +
+      t("Settings") +
+      " → " +
+      t("Sensitivity") +
+      " • " +
+      fmt(report.best, 2) +
+      "×\nMouse only. Use relative input at the same resolution. Stable is an estimate."
+    );
   if (m === java)
     return (
       "Minecraft Java Edition → Options → Controls → Mouse Settings. Set sensitivity near " +
