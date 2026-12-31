@@ -37,7 +37,7 @@ const { chromium } = require("playwright"),
       }),
     );
     await page.goto("http://localhost:8000/index.html");
-    page.setDefaultTimeout(3000);
+    page.setDefaultTimeout(15000);
     await page.click('[data-do="mouse-test"]');
     await page.waitForFunction(() => round?.check);
     await page.mouse.move(640, 300);

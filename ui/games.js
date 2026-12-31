@@ -82,6 +82,7 @@ function searchPicker(select) {
       return [
         o.textContent,
         categories[id],
+        t(categories[id]),
         id === java ? "mc java" : id === bedrock ? "mc bedrock" : "",
         o.textContent
           .replace("Call of Duty", "cod")
@@ -95,7 +96,7 @@ function searchPicker(select) {
     select.replaceChildren(...matches);
     if (matches.some((o) => o.value === old)) select.value = old;
     select.disabled = !matches.length;
-    search.setCustomValidity(matches.length ? "" : "No games found");
+    search.setCustomValidity(matches.length ? "" : t("No matching games"));
     if (select.id === "from" || select.id === "to") convert();
   };
   search.onkeydown = (e) => {

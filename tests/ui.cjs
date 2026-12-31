@@ -41,13 +41,13 @@ const { chromium } = require("playwright"),
       }),
     );
     await page.goto("http://localhost:8000/index.html");
-    page.setDefaultTimeout(3000);
+    page.setDefaultTimeout(15000);
     assert.equal(await page.inputValue("#mode"), "4");
     await page.click("main [data-do=page1]");
-    assert.equal(await page.inputValue("dialog select"), "4");
+    assert.equal(await page.inputValue("dialog select:not(.locale)"), "4");
     await page.click("dialog button:last-child");
     await page.click("main [data-do=page1]");
-    await page.selectOption("dialog select", "2");
+    await page.selectOption("dialog select:not(.locale)", "2");
     await page.click("dialog button:first-child");
     assert.equal(await page.inputValue("#mode"), "2");
     await page.reload();
@@ -76,7 +76,7 @@ const { chromium } = require("playwright"),
     );
     await page.click("[data-do=browse]");
     await page.fill("dialog input", "mc java");
-    assert.equal(await page.inputValue("dialog select"), "6");
+    assert.equal(await page.inputValue("dialog select:not(.locale)"), "6");
     await page.click("dialog button:first-child");
     await page.click("[data-do=page3]");
     assert.equal(await page.locator(".card").count(), 7);

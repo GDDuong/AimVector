@@ -50,7 +50,13 @@ function shortcuts() {
         db.favorites
           .map((k, i) =>
             button(
-              esc(k.startsWith("3:") ? "Roblox • " + k.slice(2) : modes[+k]),
+              [0, 4, 5].includes(+k)
+                ? modes[+k]
+                : '<bdi translate="no">' +
+                    esc(
+                      k.startsWith("3:") ? "Roblox • " + k.slice(2) : modes[+k],
+                    ) +
+                    "</bdi>",
               "quick-" + i,
               k === key() ? "active" : "",
             ),
@@ -108,7 +114,7 @@ function appearance() {
   function refresh() {
     const look = db.look;
     const select = (name, title, values) =>
-      `<label>${title}<select name="${name}">${values.map((v) => `<option ${v === look[name] ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
+      `<label>${title}<select name="${name}">${values.map((v) => `<option value="${v}" ${v === look[name] ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
     panel.innerHTML = `<div class="row"><h3>Appearance & aim</h3><button type="button" id="resetLook">Reset appearance</button></div>
     <div class="grid space">${select("theme", "Theme", themes) + select("accent", "Interface accent", Object.keys(accents)) + select("style", "Crosshair", sightStyles)}
     <label>Crosshair color<input type=color name=sight value="${look.sight}"></label>

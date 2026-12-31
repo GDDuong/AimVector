@@ -57,7 +57,7 @@ const esc = (s) =>
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll('"', "&quot;");
-const fmt = (v, n = 4) => String(+v.toFixed(n)),
+const fmt = formatNumber,
   pct = (v) => fmt(v * 100, 1) + "%";
 const key = () => (m === 3 ? "3:" + db.game : String(m));
 function load() {
@@ -82,7 +82,7 @@ function save() {
   writes = writes
     .then(() => invoke("write_state", { state }))
     .catch((err) => {
-      alert(
+      showAlert(
         "Could not save AimVector data. Changes are in memory only. " + err,
       );
     });
@@ -117,11 +117,12 @@ async function initialize() {
   } catch (error) {
     writable = false;
     load();
-    alert(
+    showAlert(
       "Could not load AimVector data. Saving is disabled to protect your files. " +
         error,
     );
   }
+  startLocalization();
   restoreLook();
   render(0);
 }
@@ -149,13 +150,16 @@ function chooseMode(destination = 1) {
   const search = picker.previousElementSibling;
   const status = document.createElement("p");
   picker.after(status);
+  const languages = document.createElement("div");
+  status.after(languages);
+  languagePicker(languages);
   function refresh() {
     const id = Number(picker.value);
     dialog.querySelector("button").disabled = picker.disabled;
     status.textContent = picker.disabled
       ? "No matching games"
-      : picker.options.length +
-        " matches • " +
+      : message("{0} matches", fmt(picker.options.length)) +
+        " • " +
         categories[id] +
         " • " +
         (measured(id)
@@ -168,6 +172,7 @@ function chooseMode(destination = 1) {
   }
   search.addEventListener("input", refresh);
   picker.onchange = refresh;
+  languages.addEventListener("change", refresh);
   refresh();
   search.focus();
 }
@@ -202,7 +207,7 @@ const options = (items, n) =>
   items
     .map(
       (s, i) =>
-        `<option value="${i}" ${n === i ? "selected" : ""}>${esc(s)}</option>`,
+        `<option ${[0, 4, 5].includes(i) ? "" : 'translate="no"'} value="${i}" ${n === i ? "selected" : ""}>${esc(s)}</option>`,
     )
     .join("");
 const yaw = (mode, profile) =>
@@ -266,8 +271,13 @@ function sliderLabel(a) {
 }
 function robloxFields() {
   return `<div class="space">${isRivals() ? "" : '<label><input type="checkbox" id="clientOnly" ' + (p.clientOnly ? "checked" : "") + "> This experience only uses the Roblox slider</label>"}
- <div id="clientRow" ${p.clientOnly ? "hidden" : ""}><label>Roblox client sensitivity • keep fixed<input id="clientSens" type="number" step="any" min="0.00001" max="4" placeholder="Enter your Roblox setting" value="${p.clientSens ?? ""}" ${p.clientOnly ? "disabled" : "required"}></label></div>
+ <div id="clientRow" ${p.clientOnly ? "hidden" : ""}><label>Roblox client sensitivity • keep fixed<input id="clientSens" type="number" step="any" min="0.00001" max="4" placeholder="Roblox client sensitivity" value="${p.clientSens ?? ""}" ${p.clientOnly ? "disabled" : "required"}></label></div>
  <p>Measure the turn with these settings. Changing either slider requires a new measurement. Only the selected slider is adjusted.</p></div>`;
+}
+function protectedMode() {
+  return [0, 4, 5].includes(m)
+    ? modes[m]
+    : '<bdi translate="no">' + esc(modes[m]) + "</bdi>";
 }
 function render(n = page) {
   page = n;
@@ -282,14 +292,15 @@ function render(n = page) {
       shortcuts() +
       `<section class="hero"><canvas width="650" height="400"></canvas><div class="tag"><i></i> Guided assessment</div><h1>Find your sensitivity</h1><p>Compare three settings in a blind test and see where you aim best.</p>${primary("Start assessment", "page1")} &nbsp; <small>~ 5 min</small></section>
  <div class="row space"><h2>Quick tools</h2>${button("Mouse Input Test", "mouse-test", "input-test")}</div><div class="grid">${card(2, "Mouse analysis", "Visualize drift and control", "page2") + card(3, "Training", "Practice individual skills", "page3") + card(4, "Converter", "Match settings across games", "page4")}</div>
- <h2>Current profile</h2><section class="row"><div><small>Mouse DPI</small><h3>${p.dpi || "Unknown"}</h3></div><div><small>Polling rate</small><h3 id="homeRate">${rateLabel()}</h3></div><div><small>Sensitivity</small><h3>${p.sens}</h3></div><div><small>Last recommendation</small><h3>${recent.length ? fmt(recent[0].best) : "No tests yet"}</h3></div>${button("Edit profile", "page6")}</section>`;
+ <h2>Current profile</h2><section class="row"><div><small>Mouse DPI</small><h3>${p.dpi || "Unknown"}</h3></div><div><small>Polling rate</small><h3 id="homeRate">${rateLabel()}</h3></div><div><small>Sensitivity</small><h3>${fmt(p.sens, 6)}</h3></div><div><small>Last recommendation</small><h3>${recent.length ? fmt(recent[0].best) : "No tests yet"}</h3></div>${button("Edit profile", "page6")}</section>`;
+    languagePicker($("header"));
     hero();
     detectRate().then(() => {
       if ($("#homeRate")) $("#homeRate").textContent = rateLabel();
     });
   }
   if (n === 1 || n === 6) {
-    main.innerHTML += `<form><section><div class="tag">${n === 1 ? "01 / Setup" : "Local profile"}</div><h2>${m === 3 ? "Roblox • " + esc(db.game) : modes[m]}</h2>
+    main.innerHTML += `<form><section><div class="tag">${n === 1 ? "01 / Setup" : "Local profile"}</div><h2>${protectedMode()}</h2>
  ${
    m === 3
      ? '<label>Experience • enter a name to create or switch profiles<input id="game" list="games" maxlength="60" value="' +
@@ -358,7 +369,7 @@ function render(n = page) {
   if (n === 3)
     main.innerHTML +=
       "<p>" +
-      esc(modes[m]) +
+      protectedMode() +
       ' • 60s per drill</p><div class="grid space">' +
       drills
         .slice(0, minecraft() ? 7 : 5)
@@ -386,13 +397,13 @@ function render(n = page) {
   if (n === 5)
     main.innerHTML +=
       "<p>Saved assessments for " +
-      esc(m === 3 ? db.game : modes[m]) +
+      protectedMode() +
       "</p>" +
       (recent
         .map(
           (r, i) =>
             '<section class="row space"><div>' +
-            new Date(r.date).toLocaleString() +
+            new Date(r.date).toLocaleString(locale) +
             "<p>" +
             r.a.dpi +
             " DPI • " +
@@ -411,6 +422,9 @@ function render(n = page) {
   if (n === 6) {
     appearance();
     feedback.settings(main);
+    const languages = document.createElement("section");
+    $("header").after(languages);
+    languagePicker(languages);
   }
   if (n === 7) showReport();
   window.scrollTo(0, 0);
@@ -498,12 +512,12 @@ function update() {
   let weights =
     m === 5 ? p.weights.map((_, i) => +$("#w" + i).value) : p.weights;
   if (!weights.some(Boolean)) {
-    alert("Choose at least one positive weight.");
+    showAlert("Choose at least one positive weight.");
     return false;
   }
   if (m === 3) {
     if ($("#game").value.trim() !== db.game) {
-      alert("Load the experience before saving its settings.");
+      showAlert("Load the experience before saving its settings.");
       return false;
     }
     p.clientOnly = !!$("#clientOnly")?.checked;
@@ -582,7 +596,9 @@ document.onclick = (e) => {
   }
   if (a === "extend") {
     if (setupFor(report.a) !== setupFor({ ...p, rate: rateLabel() }))
-      return alert("Your profile has changed. Start a new assessment first.");
+      return showAlert(
+        "Your profile has changed. Start a new assessment first.",
+      );
     begin(
       "full",
       0,
@@ -596,11 +612,11 @@ document.onclick = (e) => {
     render(7);
   }
   if (a === "copy" && !navigator.clipboard)
-    return alert("Copy manually: " + fmt(report.best, 6));
+    return showAlert("Copy manually: " + fmt(report.best, 6));
   if (a === "copy")
     navigator.clipboard
-      .writeText(fmt(report.best, 6))
-      .catch(() => alert("Copy manually: " + fmt(report.best, 6)));
+      .writeText(String(+report.best.toFixed(6)))
+      .catch(() => showAlert("Copy manually: " + fmt(report.best, 6)));
   if (a === "apply") modal("Apply manually", applyText(), { Done: () => {} });
   if (a === "adopt") {
     Object.assign(p, report.a, {

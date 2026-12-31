@@ -375,3 +375,19 @@ strong path {fill:var(--mint)}
 #appearance input {height:42px;padding:4px;accent-color:var(--mint);cursor:pointer}
 #appearance input[type=checkbox] {height:auto}
 summary {cursor:pointer;color:var(--mint)}
+.language {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.language select {margin:0;width:auto;max-width:100%}
+header .language {order:3}
+aside {overflow-y:auto}
+nav button,.card {text-align:start;overflow-wrap:anywhere}
+:lang(ar) {letter-spacing:normal}
+[dir=rtl] aside {inset:0 0 0 auto;border-left:1px solid var(--line);border-right:0}
+[dir=rtl] main {margin-left:0;margin-right:211px}
+[dir=rtl] .hero canvas {right:auto;left:0}
+[dir=rtl] .card b {right:auto;left:20px}
+[dir=rtl] .primary span,[dir=rtl] .card b {display:inline-block;transform:scaleX(-1)}
+[dir=rtl] .primary span {margin:0 18px 0 0}
+[dir=rtl] .effects output {float:left}
+[dir=rtl] input[type=number] {direction:ltr;text-align:right}
+[dir=rtl] i {margin:0 0 0 6px}
+[dir=rtl] canvas.plot {direction:ltr}

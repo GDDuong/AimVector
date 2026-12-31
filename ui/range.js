@@ -72,7 +72,7 @@ function begin(
   factor = 1.25,
   challenger = null,
 ) {
-  if (!invoke) return alert("Open the desktop application to start.");
+  if (!invoke) return showAlert("Open the desktop application to start.");
   const max = m === java ? 200 : m === 3 && p.clientOnly ? 4 : 100000;
   const values =
     challenger === null
@@ -90,7 +90,7 @@ function begin(
       : [challenger];
   const candidates = [...new Set([...values, p.sens])];
   if (type === "full" && candidates.length < 2)
-    return alert("Choose a different sensitivity to compare.");
+    return showAlert("Choose a different sensitivity to compare.");
   let order = candidates.slice();
   for (let i = order.length - 1; i; i--) {
     let j = Math.floor(Math.random() * (i + 1));
@@ -122,10 +122,10 @@ function prepare(kind) {
   }[kind];
   let msg =
     kind === "analysis"
-      ? "Move from the white dot to each mint ring in a straight line and click. Repeat for 45 seconds."
+      ? "Move from the center dot to each target in a straight line and click. Repeat for 45 seconds."
       : kind === "dpi"
         ? "Place your mouse beside a ruler. Press Start, wait for GO, move exactly 10 cm right, then left-click without lifting."
-        : "Click mint circles quickly and accurately. For tracking, hold the left button while following the moving ring." +
+        : "Click the circles quickly and accurately. For tracking, hold the left button while following the moving ring." +
           (!m ? " Start dragging inside the ring." : "");
   if (kind === "train" && s.skill === 5)
     msg =
@@ -169,11 +169,11 @@ function checkMouse(check, events) {
   function label(str, y, n = 16, color = "#a1afc1") {
     c.fillStyle = color;
     c.font = "600 " + n + "px Segoe UI, Arial";
-    c.fillText(str, 0, y);
+    c.fillText(translateText(str), 0, y, y === 166 ? 300 : W - 32);
   }
   c.fillStyle = "#0b131e";
   c.fillRect(-W / 2, -H / 2, W, H);
-  label("INPUT CHECK   /   " + inputMode.toUpperCase(), -258, 14, mint);
+  label("INPUT CHECK   /   " + inputMode, -258, 14, mint);
   label("Move your mouse and left-click", -210, 29, "white");
   label("Watch the dot move. Hold and release the left button anywhere.", -177);
   c.fillStyle = "#142332";
@@ -538,7 +538,7 @@ function paint(r) {
     c.font = "600 " + size + "px Segoe UI, Arial";
     c.fillStyle = "#e3efff";
     c.textAlign = "center";
-    c.fillText(str, x, y);
+    c.fillText(translateText(str), x, y, W - 34);
   }
   let analysis = r.kind === "analysis",
     fps = m && !analysis;
@@ -897,7 +897,7 @@ function showEvidence({ evidence: e, feedback }) {
   return `<section class="space"><h3>Why this result?</h3><p>${esc(e.reason)}</p>
   <p>Lead over runner-up • ${fmt(e.margin, 2)} points</p>
   <p>Against ${fmt(e.opponent, 6)} • Blind rounds ${e.repeats.map((x) => fmt(x, 2)).join(" / ")} • Verification ${fmt(e.verification, 2)} points</p>
-  <p>${e.support} of ${e.total} matching sessions support the leader or a nearby setting. Confidence is an estimate.</p>
+  <p>${esc(message("{0} of {1} matching sessions support the leader or a nearby setting. Confidence is an estimate.", fmt(e.support), fmt(e.total)))}</p>
   <h3>How did it feel ${m ? "in game" : "on your desktop"}?</h3><p>${feedback ? "Saved locally • " + esc(feedback) : "Optional personal note. This won’t affect scoring."}</p>
   <div class="actions">${["Better", "Same", "Worse", "Clear"].map((x) => button(x, "feedback-" + x)).join("")}</div></section>`;
 }
@@ -908,9 +908,9 @@ function showReport() {
   let previous = db.history.find(
     (x) => x.key === key() && x.date < report.date,
   );
-  main.innerHTML += `<section><div class="tag">${esc(m === 3 ? db.game : modes[m])} • ${conf} confidence ${measured(m) && !a.calibrated ? "• Uncalibrated estimate" : ""}</div><h2>${conf === "Low" ? "Keep your current setting" : "Recommended sensitivity"}</h2>
- <em>${fmt(best, 6)}</em><p>${conf === "Low" ? "No clear winner. Retest the range " + fmt(low) + " – " + fmt(high) + "." : "Your starting value was " + fmt(a.sens) + ". The leading setting passed verification."}</p>
- <p class="space">At ${fmt(top.sens)}, accuracy changed by ${fmt((top.accuracy - base.accuracy) * 100, 1)} percentage points and speed by ${fmt(top.speed - base.speed, 2)} hits/s compared with baseline. ${top.over > top.under ? "Overshoots were more common. Practice stopping on the target." : top.under > top.over ? "Short clicks were more common. Practice reaching the center before firing." : ""}</p>
+  main.innerHTML += `<section><div class="tag">${protectedMode()} • ${conf} confidence ${measured(m) && !a.calibrated ? "• Uncalibrated estimate" : ""}</div><h2>${conf === "Low" ? "Keep your current setting" : "Recommended sensitivity"}</h2>
+ <em>${fmt(best, 6)}</em><p>${conf === "Low" ? "No clear winner. Retest the range " + fmt(low) + " – " + fmt(high) + "." : esc(message("Your starting value was {0}. The leading setting passed verification.", fmt(a.sens)))}</p>
+ <p class="space">${esc(message("At {0}, accuracy changed by {1} percentage points and speed by {2} hits/s compared with baseline.", fmt(top.sens), fmt((top.accuracy - base.accuracy) * 100, 1), fmt(top.speed - base.speed, 2)))} ${top.over > top.under ? "Overshoots were more common. Practice stopping on the target." : top.under > top.over ? "Short clicks were more common. Practice reaching the center before firing." : ""}</p>
  ${previous ? "<p>Previous recommendation • " + fmt(previous.best) + " at " + previous.a.dpi + " DPI</p>" : ""}
  <div class="actions">${primary("Copy sensitivity", "copy") + button("How to apply", "apply") + button("Save as profile", "adopt") + button("Retest", "page1") + button("Narrow search around " + fmt(top.sens), "extend")}</div></section>
  ${showEvidence(report)}
@@ -936,7 +936,11 @@ function showReport() {
       },
     );
     c.fillStyle = "#fff";
-    c.fillText(fmt(v.sens) + "  •  " + fmt(v.score, 1) + " pts", x, 202);
+    c.fillText(
+      fmt(v.sens) + "  •  " + fmt(v.score, 1) + " " + t("points"),
+      x,
+      202,
+    );
   });
   $("#plotinfo").textContent =
     "Mint = accuracy • Blue = hits per second, scaled to fastest round pair. Hover for stop errors.";
@@ -944,11 +948,12 @@ function showReport() {
     let v =
       sorted[Math.floor((e.offsetX / e.target.clientWidth) * rows.length)];
     if (v)
-      e.target.title =
+      e.target.title = translateText(
         "Overshoot events / shot " +
-        pct(v.over) +
-        " • short misses / shot " +
-        pct(v.under);
+          pct(v.over) +
+          " • short misses / shot " +
+          pct(v.under),
+      );
   };
   c = chart("Aim heatmap", "heat");
   heat.forEach((v, i) => {
